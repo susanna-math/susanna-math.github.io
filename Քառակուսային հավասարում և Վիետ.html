@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Քառակուսային հավասարում և Վիետ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, patient teacher talking to an 8th-grader, step by step
+   IDEA: a school workbook page with a parabola that crosses the axis at x₁ and x₂
+   PICTURE: live parabola that redraws from a, b, c; header parabola with roots marked
+   COLOUR and TYPE: airy lavender + blue fields, deep ink text; Noto Serif/Sans Armenian
+   LAYOUT: top menu, one section visible at a time, cards in one calm column */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5fd,#131628);--ink:light-dark(#1b2142,#e9ebf8);--mut:light-dark(#4f5679,#a9aed0);
+--card:light-dark(#ffffff,#1c2042);--soft:light-dark(#e8ebfb,#262b52);--lav:light-dark(#ece6fb,#2c2650);
+--acc:light-dark(#5148c4,#a59dff);--blue:light-dark(#2468c9,#7fb2ff);--good:light-dark(#18794e,#5fd39b);
+--bad:light-dark(#b93a32,#ff8a80);--line:light-dark(#d5d9f2,#353b6a);--hl:light-dark(#fff4c7,#4a4220)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans Armenian",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif Armenian","Noto Sans Armenian",serif;line-height:1.15;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(28px,5vw,44px)}h2{font-size:clamp(24px,3.6vw,32px);color:var(--acc)}h3{font-size:20px}
+header{background:linear-gradient(135deg,var(--lav),var(--soft));padding:clamp(22px,4vw,44px) max(5vw,16px) 18px}
+.hwrap{max-width:1000px;margin:auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center}
+.sub{color:var(--mut);margin:0}.author{margin-top:10px;font-size:15px;color:var(--mut)}.author b{color:var(--ink)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.navin{max-width:1000px;margin:auto;display:flex;gap:6px;overflow-x:auto;padding:8px max(3vw,10px)}
+.navin button{flex:none}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.on,.btn-main{background:var(--acc);color:#fff;border-color:var(--acc)}
+:root[data-theme=dark] button.on,:root[data-theme=dark] .btn-main{color:#14123a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.on,:root:not([data-theme=light]) .btn-main{color:#14123a}}
+button:disabled{opacity:.55;cursor:default}
+main{max-width:1000px;margin:auto;padding:22px max(4vw,14px) 60px}
+section{display:none}section.show{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);margin:0 0 18px}
+.def{background:var(--soft);border-radius:14px;padding:14px 18px;margin:12px 0}
+.def b.t{color:var(--acc)}
+.big{font-size:clamp(20px,3vw,24px);text-align:center;margin:12px 0;font-weight:500}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.88em;line-height:1.2;margin:0 2px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.note{border-left:4px solid var(--blue);padding:8px 14px;background:var(--soft);border-radius:0 12px 12px 0;margin:12px 0}
+.warn{border-left-color:var(--bad)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input{font:inherit;font-size:17px;width:84px;min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+input.w{width:120px}
+.ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
+.fb{min-height:1.6em;margin-top:6px}
+.step{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px dashed var(--line)}
+.num{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
+.dstep{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+.math{font-size:19px;font-weight:500}
+.ex{background:var(--lav);border-radius:12px;padding:8px 12px;font-size:16px}
+.lbl{font-size:13px;color:var(--mut);display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.item{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:var(--card)}
+.item.done{border-color:var(--good);box-shadow:inset 4px 0 0 var(--good)}
+.ihead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.letter{font-weight:700;color:var(--acc);font-size:19px}
+.hint{display:none;background:var(--hl);border-radius:10px;padding:8px 12px;margin-top:8px}
+.sol{margin-top:8px}.sol div{padding:6px 10px;border-left:3px solid var(--acc);margin:6px 0;background:var(--soft);border-radius:0 8px 8px 0}
+.prog{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin:6px 0 14px}.prog i{display:block;height:100%;background:var(--good);width:0;transition:width .4s}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+.graph svg{width:100%;height:auto;display:block;background:var(--bg);border-radius:12px}
+.case{border-radius:14px;padding:12px 14px;background:var(--soft)}
+.case h3{margin-bottom:4px}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:20px}
+@media(max-width:700px){.hwrap{grid-template-columns:1fr}.hwrap svg{max-height:170px}.grid2,.dstep{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+<div>
+<h1>Քառակուսային հավասարում և Վիետի թեորեմ</h1>
+<p class="sub">Հանրահաշիվ 8 · Դաս 2.3 · Վարժություններ 134–139</p>
+<p class="author">Հեղինակ՝ <b>Սուսաննա Հովհաննիսյան</b></p>
+</div>
+<svg viewBox="0 0 320 200" role="img" aria-label="Պարաբոլ, որը x առանցքը հատում է x₁ և x₂ կետերում">
+<line x1="10" y1="130" x2="310" y2="130" stroke="currentColor" stroke-opacity=".45" stroke-width="2"/>
+<line x1="60" y1="10" x2="60" y2="195" stroke="currentColor" stroke-opacity=".3" stroke-width="2"/>
+<path d="M70 20 Q160 250 250 20" fill="none" stroke="#5148c4" stroke-width="5" stroke-linecap="round"/>
+<circle cx="101.7" cy="130" r="8" fill="#2468c9"/><circle cx="218.3" cy="130" r="8" fill="#2468c9"/>
+<text x="88" y="158" font-size="20" fill="currentColor" font-weight="600">x₁</text>
+<text x="208" y="158" font-size="20" fill="currentColor" font-weight="600">x₂</text>
+</svg>
+</div></header>
+<nav><div class="navin" id="nav"></div></nav>
+<main>
+
+<!-- 1 -->
+<section id="intro">
+<div class="card">
+<h2>Ի՞նչ է քառակուսային հավասարումը</h2>
+<div class="def"><b class="t">Սահմանում։</b> Հավասարումը, որի մի կողմում գրված է քառակուսային եռանդամ, իսկ մյուս կողմում՝ 0, կոչվում է <b>քառակուսային հավասարում</b>։</div>
+<p class="big">ax² + bx + c = 0, &nbsp; a ≠ 0</p>
+<table>
+<tr><th>Տառը</th><th>Անունը</th><th>Ինչպես գտնել</th></tr>
+<tr><td><b>a</b></td><td>ավագ գործակից</td><td>x²-ի առջև գրված թիվը</td></tr>
+<tr><td><b>b</b></td><td>երկրորդ գործակից</td><td>x-ի առջև գրված թիվը</td></tr>
+<tr><td><b>c</b></td><td>ազատ անդամ</td><td>առանց x-ի թիվը</td></tr>
+</table>
+<div class="note"><b>Հիշի՛ր երեք կանոն.</b><br>
+1) Նշանը թվի հետ է գնում՝ 3x² <b>−</b> 5x + 2 = 0 → b = <b>−5</b>։<br>
+2) Եթե x²-ի առջև թիվ չկա, a = 1, իսկ եթե գրված է −x², a = −1։<br>
+3) Եթե անդամը բացակայում է, նրա գործակիցը 0 է՝ x² − 9 = 0 → b = 0։</div>
+<div class="def"><b class="t">Սահմանում։</b> Քառակուսային հավասարումը, որում ավագ գործակիցը 1 է, կոչվում է <b>բերված տեսքի</b> հավասարում՝ <b>x² + bx + c = 0</b>։</div>
+<div class="note">Ցանկացած հավասարում կարելի է դարձնել բերված՝ երկու կողմը բաժանելով a-ի։ Օրինակ՝ 2x² − 10x + 5 = 0 → x² − 5x + 2,5 = 0։</div>
+</div>
+<div class="card">
+<h3>Փորձի՛ր ինքդ. գտիր a, b, c</h3>
+<p class="sub">Գրիր թվերը վանդակներում և սեղմիր «Ստուգել»։ Մինուսը մի՛ մոռացիր։</p>
+<div id="abcList"></div>
+</div>
+</section>
+
+<!-- 2 -->
+<section id="derive">
+<div class="card">
+<h2>Որտեղի՞ց է գալիս բանաձևը</h2>
+<p>Լուծում ենք <b>ax² + bx + c = 0</b> հավասարումը նույն քայլերով, որոնցով լուծել ենք նախորդ դասերի հավասարումները։ Ձախում՝ ընդհանուր դեպքը, աջում՝ նույն քայլը իրական թվերով՝ <b>2x² − 8x + 6 = 0</b>։</p>
+<div class="note">Գաղափարը մեկն է. <b>ձախ կողմում ստանալ լրիվ քառակուսի</b>, որովհետև (…)² = թիվ հավասարումը հեշտ է լուծել։</div>
+<div id="dsteps"></div>
+<div class="row" style="margin-top:12px"><button class="btn-main" id="dnext">Հաջորդ քայլ ▸</button><button id="dall">Ցույց տալ բոլորը</button><button id="dreset">Սկսել նորից</button></div>
+</div>
+</section>
+
+<!-- 3 -->
+<section id="disc">
+<div class="card">
+<h2>Տարբերիչ (դիսկրիմինանտ) D</h2>
+<p class="big">D = b² − 4ac</p>
+<p>D-ն «տարբերում է», թե քանի արմատ ունի հավասարումը։</p>
+<div class="grid2">
+<div class="case"><h3>D &gt; 0</h3>Երկու տարբեր արմատ<p class="math">x₁,₂ = <span class="fr"><span>−b ± √D</span><span>2a</span></span></p></div>
+<div class="case"><h3>D = 0</h3>Մեկ արմատ (երկու իրար հավասար արմատ)<p class="math">x = <span class="fr"><span>−b</span><span>2a</span></span></p></div>
+<div class="case"><h3>D &lt; 0</h3>Արմատներ չունի, որովհետև ոչ մի թվի քառակուսի բացասական չի լինում։</div>
+<div class="case"><h3>Ինչո՞ւ</h3>Նախորդ բաժնում ստացանք (x + <span class="fr"><span>b</span><span>2a</span></span>)² = <span class="fr"><span>D</span><span>4a²</span></span>։ Ձախը չի կարող բացասական լինել, իսկ 4a²-ն միշտ դրական է։</div>
+</div>
+</div>
+<div class="card">
+<h3>Քանի՞ արմատ ունի</h3>
+<p class="sub">Հաշվիր D-ն տետրում և ընտրիր պատասխանը։</p>
+<div id="dquiz"></div>
+</div>
+<div class="card">
+<h3>Հավասարում լուծող ծրագիր</h3>
+<p class="sub">Գրիր a, b, c և տես ամբողջ լուծումը քայլ առ քայլ ու պարաբոլի գրաֆիկը։</p>
+<div class="row"><label>a = <input id="sa" value="2"></label><label>b = <input id="sb" value="-8"></label><label>c = <input id="sc" value="6"></label><button class="btn-main" id="sgo">Լուծել</button></div>
+<div class="grid2" style="margin-top:12px"><div id="sout"></div><div class="graph" id="sgraph"></div></div>
+</div>
+</section>
+
+<!-- 4 -->
+<section id="vieta">
+<div class="card">
+<h2>Վիետի թեորեմ</h2>
+<div class="def"><b class="t">Թեորեմ։</b> Եթե x₁-ը և x₂-ը <b>x² + bx + c = 0</b> բերված հավասարման արմատներն են, ապա
+<p class="big">x₁ + x₂ = −b, &nbsp;&nbsp; x₁ · x₂ = c</p>
+Ընդհանուր <b>ax² + bx + c = 0</b> հավասարման համար՝
+<p class="big">x₁ + x₂ = −<span class="fr"><span>b</span><span>a</span></span>, &nbsp;&nbsp; x₁ · x₂ = <span class="fr"><span>c</span><span>a</span></span></p></div>
+<div class="note">Հեշտ հիշելու համար՝ <b>գումարը</b>՝ b-ն հակառակ նշանով, <b>արտադրյալը</b>՝ c-ն (բերված հավասարման մեջ)։</div>
+<button id="whyV">Ինչո՞ւ է այդպես ▾</button>
+<div class="hint" id="whyVt">Գումարենք բանաձևից ստացված արմատները.<br>
+x₁ + x₂ = <span class="fr"><span>−b + √D</span><span>2a</span></span> + <span class="fr"><span>−b − √D</span><span>2a</span></span> = <span class="fr"><span>−2b</span><span>2a</span></span> = −<span class="fr"><span>b</span><span>a</span></span> (√D-երը կրճատվեցին)։<br>
+Բազմապատկենք.<br>
+x₁ · x₂ = <span class="fr"><span>(−b)² − D</span><span>4a²</span></span> = <span class="fr"><span>b² − b² + 4ac</span><span>4a²</span></span> = <span class="fr"><span>c</span><span>a</span></span>։</div>
+<div class="note warn" style="margin-top:14px"><b>Ուշադրություն։</b> Վիետի թեորեմը աշխատում է միայն այն դեպքում, երբ արմատներ կան՝ D ≥ 0։ Օրինակ՝ x² + x + 5 = 0 հավասարման համար D = 1 − 20 = −19 &lt; 0, արմատներ չկան։</div>
+</div>
+<div class="card">
+<h3>Հակադարձ թեորեմ. ինչպես կազմել հավասարում</h3>
+<div class="def">Եթե m և n թվերի գումարը և արտադրյալը գիտենք, ապա դրանք հետևյալ հավասարման արմատներն են՝
+<p class="big">x² − (m + n)x + m·n = 0</p></div>
+<p>Օրինակ՝ արմատներն են 2 և 5 → գումարը 7, արտադրյալը 10 → <b>x² − 7x + 10 = 0</b>։</p>
+</div>
+<div class="card">
+<h3>Օգտակար բանաձևեր</h3>
+<p>Վարժություններում պետք է արտահայտությունը ձևափոխել այնպես, որ մեջը մնան միայն <b>x₁ + x₂</b> և <b>x₁x₂</b>։</p>
+<table>
+<tr><th>Արտահայտությունը</th><th>Ինչով փոխարինել</th></tr>
+<tr><td>x₁² + x₂²</td><td>(x₁ + x₂)² − 2x₁x₂</td></tr>
+<tr><td>(x₁ − x₂)²</td><td>(x₁ + x₂)² − 4x₁x₂</td></tr>
+<tr><td>x₁³ + x₂³</td><td>(x₁ + x₂)³ − 3x₁x₂(x₁ + x₂)</td></tr>
+<tr><td>x₁²x₂ + x₁x₂²</td><td>x₁x₂(x₁ + x₂)</td></tr>
+<tr><td>(x₁ + k)(x₂ + k)</td><td>x₁x₂ + k(x₁ + x₂) + k²</td></tr>
+<tr><td><span class="fr"><span>1</span><span>x₁</span></span> + <span class="fr"><span>1</span><span>x₂</span></span></td><td><span class="fr"><span>x₁ + x₂</span><span>x₁x₂</span></span></td></tr>
+</table>
+<div class="note">Առաջին տողը ստուգենք. (x₁ + x₂)² = x₁² + 2x₁x₂ + x₂², ուրեմն x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂։</div>
+</div>
+<div class="card">
+<h3>Մարզիչ. գտիր արմատները մտքում</h3>
+<p class="sub">Գտիր երկու թիվ, որոնց <b>արտադրյալը c է</b>, իսկ <b>գումարը՝ −b</b>։</p>
+<p class="big" id="vtEq"></p>
+<div class="row"><label>x₁ = <input id="vt1"></label><label>x₂ = <input id="vt2"></label><button class="btn-main" id="vtCheck">Ստուգել</button><button id="vtNew">Նոր օրինակ</button><button id="vtHint">Հուշում</button></div>
+<div class="fb" id="vtFb"></div>
+</div>
+</section>
+
+<!-- 5 -->
+<section id="ex">
+<div class="card">
+<h2>Վարժություններ</h2>
+<div class="note"><b>Լուծման 3 քայլը.</b> 1) Գտիր x₁ + x₂ և x₁x₂ Վիետի թեորեմով։ 2) Արտահայտությունը ձևափոխիր, որ մեջը լինեն միայն դրանք։ 3) Տեղադրիր թվերը և հաշվիր։</div>
+<p class="sub">Պատասխանը կարող ես գրել ամբողջ թվով, տասնորդականով (12,5), կոտորակով (25/2), իսկ արմատը՝ √ նշանով (5-√10)։</p>
+<div>Լուծված է՝ <b id="pcount">0</b></div>
+<div class="prog"><i id="pbar"></i></div>
+<div class="chips" id="exChips"></div>
+<div id="exBody"></div>
+</div>
+</section>
+
+<!-- 6 -->
+<section id="game">
+<div class="card">
+<h2>Խաղ զույգերով. գտիր օրինաչափությունը</h2>
+<p>Երկու հավասարում, որոնք տարբերվում են <b>միայն միջին անդամի նշանով</b>։ Լուծի՛ր երկուսն էլ, համեմատի՛ր պատասխանները։</p>
+<div class="grid2">
+<div class="case"><p class="math">2x² − 9x + 10 = 0</p><div class="row"><input id="g1a" placeholder="x₁"><input id="g1b" placeholder="x₂"></div><button class="btn-main" id="g1c" style="margin-top:8px">Ստուգել</button><div class="fb" id="g1f"></div></div>
+<div class="case"><p class="math">2x² + 9x + 10 = 0</p><div class="row"><input id="g2a" placeholder="x₁"><input id="g2b" placeholder="x₂"></div><button class="btn-main" id="g2c" style="margin-top:8px">Ստուգել</button><div class="fb" id="g2f"></div></div>
+</div>
+<button id="gHint" style="margin-top:10px">Հուշում լուծման համար</button>
+<div class="hint" id="gHintT">D = 9² − 4 · 2 · 10 = 81 − 80 = 1, √D = 1։<br>Առաջին հավասարում՝ x = <span class="fr"><span>9 ± 1</span><span>4</span></span>, երկրորդ՝ x = <span class="fr"><span>−9 ± 1</span><span>4</span></span>։</div>
+</div>
+<div class="card">
+<h3>Ի՞նչ օրինաչափություն նկատեցիր</h3>
+<div class="row" id="gOpts"></div>
+<div class="fb" id="gOf"></div>
+<button id="gWhy">Հիմնավորում Վիետի թեորեմով ▾</button>
+<div class="hint" id="gWhyT">Առաջին հավասարում՝ x₁ + x₂ = <span class="fr"><span>9</span><span>2</span></span>, x₁x₂ = <span class="fr"><span>10</span><span>2</span></span> = 5։<br>
+Երկրորդ հավասարում՝ գումարը = −<span class="fr"><span>9</span><span>2</span></span>, արտադրյալը = 5։<br>
+<b>Գումարը փոխեց նշանը, արտադրյալը մնաց նույնը։</b> Եթե երկու արմատն էլ փոխենք հակադիրով (−x₁ և −x₂), գումարը կփոխի նշանը, իսկ արտադրյալը չի փոխվի՝ (−x₁)(−x₂) = x₁x₂։<br>
+Ուրեմն <b>ax² − bx + c = 0 հավասարման արմատները ax² + bx + c = 0 հավասարման արմատներին հակադիր թվերն են</b>։<br>
+Մեկ այլ հիմնավորում (հակադարձ թեորեմից). եթե x₀-ն ax² + bx + c = 0-ի արմատ է, տեղադրենք −x₀-ն երկրորդի մեջ՝ a(−x₀)² − b(−x₀) + c = ax₀² + bx₀ + c = 0։</div>
+</div>
+<div class="card">
+<h3>Ստեղծի՛ր քո զույգը</h3>
+<p class="sub">Գրիր a, b, c և տես երկու հավասարումների արմատները կողք կողքի։</p>
+<div class="row"><label>a = <input id="pa" value="1"></label><label>b = <input id="pb" value="-5"></label><label>c = <input id="pc" value="6"></label><button class="btn-main" id="pgo">Համեմատել</button></div>
+<div id="pout" style="margin-top:10px"></div>
+</div>
+</section>
+</main>
+<footer>Հեղինակ՝ Սուսաննա Հովհաննիսյան · Հանրահաշիվ 8, քառակուսային հավասարում</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const fmt=x=>{if(Math.abs(x)<1e-12)x=0;let r=Math.round(x*10000)/10000;let s=String(Math.abs(r)).replace('.',',');return (r<0?'−':'')+s};
+const par=x=>x<0?`(${fmt(x)})`:fmt(x);
+const nice=x=>Math.abs(x*10000-Math.round(x*10000))<1e-7;
+function val(s){s=String(s||'').trim();if(!s)return NaN;
+ s=s.replace(/,/g,'.').replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/:/g,'/').replace(/\s+/g,'').replace(/sqrt/gi,'√');
+ s=s.replace(/√\(/g,'S(').replace(/√(\d+(\.\d+)?)/g,'S($1)');
+ s=s.replace(/(\d|\))S/g,'$1*S').replace(/\)\(/g,')*(');
+ if(!/^[0-9+\-*/().S]+$/.test(s))return NaN;
+ try{const v=Function('S','return ('+s+')')(Math.sqrt);return typeof v==='number'&&isFinite(v)?v:NaN}catch(e){return NaN}}
+function eqStr(a,b,c){const p=[];const t=(k,v)=>{if(Math.abs(k)<1e-12)return;const ab=Math.abs(k);p.push({s:k<0?'−':'+',t:(ab===1&&v?'':fmt(ab))+v})};
+ t(a,'x²');t(b,'x');t(c,'');let s='';p.forEach((q,i)=>{s+=i===0?(q.s==='−'?'−':'')+q.t:' '+q.s+' '+q.t});return (s||'0')+' = 0'}
+
+/* navigation */
+const SECS=[['intro','1. Ի՞նչ է'],['derive','2. Բանաձևի ծագումը'],['disc','3. Տարբերիչ D'],['vieta','4. Վիետի թեորեմ'],['ex','5. Վարժություններ'],['game','6. Խաղ']];
+$('nav').innerHTML=SECS.map(s=>`<button data-s="${s[0]}">${s[1]}</button>`).join('');
+function show(id){if(!SECS.some(s=>s[0]===id))id='intro';document.querySelectorAll('main section').forEach(s=>s.classList.toggle('show',s.id===id));
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id))}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(location.hash!=='#'+b.dataset.s)location.hash=b.dataset.s;else show(b.dataset.s);window.scrollTo({top:0})});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+const tog=(btn,box)=>$(btn).addEventListener('click',()=>{const el=$(box);el.style.display=el.style.display==='block'?'none':'block'});
+
+/* 1. a b c */
+const ABC=[['3x² − 5x + 2 = 0',3,-5,2],['x² − 9 = 0',1,0,-9],['−x² + 4x = 0',-1,4,0],['2x² + 7 − x = 0',2,-1,7],['x² − 6x − 7 = 0',1,-6,-7]];
+$('abcList').innerHTML=ABC.map((q,i)=>`<div class="item" id="abc${i}"><div class="math">${q[0]}</div>
+<div class="row" style="margin-top:6px"><label>a = <input id="a${i}"></label><label>b = <input id="b${i}"></label><label>c = <input id="c${i}"></label><button class="btn-main" data-i="${i}">Ստուգել</button></div><div class="fb" id="abcf${i}"></div></div>`).join('');
+$('abcList').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i,q=ABC[i];
+ const r=[val($('a'+i).value),val($('b'+i).value),val($('c'+i).value)];const ok=r.every((v,k)=>Math.abs(v-q[k+1])<1e-9);
+ let msg;if(ok){msg=`<span class="ok">Ճիշտ է։ Ապրե՛ս։</span> Այս հավասարումը ${q[1]===1?'<b>բերված է</b>, որովհետև a = 1':'<b>բերված չէ</b>, որովհետև a ≠ 1'}։`;$('abc'+i).classList.add('done')}
+ else{const bad=['a','b','c'].filter((n,k)=>!(Math.abs(r[k]-q[k+1])<1e-9));msg=`<span class="no">Դեռ ոչ։</span> Ստուգիր ${bad.join(', ')}-ն։ ${i===3?'Ուշադրություն՝ անդամները խառը կարգով են գրված։':''}${i===1&&bad.includes('b')?'x-ով անդամ չկա, ուրեմն b = 0։':''}${i===2&&bad.includes('c')?'Ազատ անդամ չկա, ուրեմն c = 0։':''}`}
+ $('abcf'+i).innerHTML=msg});
+
+/* 2. derivation */
+const DS=[
+['ax² + bx + c = 0','2x² − 8x + 6 = 0','Սկզբնական հավասարումը (a ≠ 0)։'],
+[`x² + ${F('b','a')}x + ${F('c','a')} = 0`,'x² − 4x + 3 = 0','Երկու կողմն էլ բաժանում ենք a-ի։ Ստացանք բերված տեսքի հավասարում։'],
+[`x² + ${F('b','a')}x = −${F('c','a')}`,'x² − 4x = −3','Ազատ անդամը տեղափոխում ենք աջ կողմ՝ նշանը փոխելով։'],
+[`x² + 2 · ${F('b','2a')} · x = −${F('c','a')}`,'x² − 2 · 2 · x = −3',`Հիշում ենք (m + n)² = m² + 2mn + n² բանաձևը։ ${F('b','a')}x-ը գրում ենք որպես 2 · ${F('b','2a')} · x, որ երևա «2mn»-ը։ Այստեղ m = x, n = ${F('b','2a')}։`],
+[`x² + 2 · ${F('b','2a')} · x + (${F('b','2a')})² = −${F('c','a')} + (${F('b','2a')})²`,'x² − 2 · 2 · x + 2² = −3 + 2²','Լրիվ քառակուսու համար պակասում է n²-ը։ Այն ավելացնում ենք <b>երկու կողմերին էլ</b>, որ հավասարությունը չխախտվի։'],
+[`(x + ${F('b','2a')})² = ${F('b² − 4ac','4a²')}`,'(x − 2)² = 1',`Ձախում ստացվեց լրիվ քառակուսի։ Աջում բերում ենք ընդհանուր հայտարարի՝ −${F('c','a')} + ${F('b²','4a²')} = ${F('b² − 4ac','4a²')}։`],
+['D = b² − 4ac','D = (−8)² − 4 · 2 · 6 = 64 − 48 = 16','Համարիչը կոչվում է <b>տարբերիչ (դիսկրիմինանտ)</b> և նշանակվում D տառով։ 4a²-ն միշտ դրական է, ուստի ամեն ինչ կախված է D-ի նշանից։'],
+[`x + ${F('b','2a')} = ±${F('√D','2a')} &nbsp;⇒&nbsp; x₁,₂ = ${F('−b ± √D','2a')}`,`x − 2 = ±1 ⇒ x₁ = 3, x₂ = 1<br>Բանաձևով՝ ${F('8 ± 4','4')} → 3 և 1`,'Եթե D ≥ 0, երկու կողմից հանում ենք քառակուսի արմատ (± նշանով, որովհետև 1² = (−1)² = 1)։ Ստացանք <b>արմատների բանաձևը</b>։ Ստուգում՝ 2 · 9 − 24 + 6 = 0 ✓']];
+let dn=1;
+function drawD(){$('dsteps').innerHTML=DS.slice(0,dn).map((s,i)=>`<div class="step"><div class="num">${i+1}</div><div class="dstep"><div><div class="math">${s[0]}</div><div>${s[2]}</div></div><div class="ex"><span class="lbl">Օրինակով</span>${s[1]}</div></div></div>`).join('');
+ $('dnext').disabled=dn>=DS.length;$('dnext').textContent=dn>=DS.length?'Վերջ ✓':'Հաջորդ քայլ ▸'}
+$('dnext').onclick=()=>{dn=Math.min(DS.length,dn+1);drawD()};$('dall').onclick=()=>{dn=DS.length;drawD()};$('dreset').onclick=()=>{dn=1;drawD()};drawD();
+
+/* 3. disc quiz */
+const DQ=[[1,-6,9],[1,1,5],[1,-7,4],[2,-10,5],[3,2,-1],[4,4,1]];
+$('dquiz').innerHTML=DQ.map((q,i)=>`<div class="item"><div class="ihead"><span class="math">${eqStr(...q)}</span><span class="row">${[0,1,2].map(k=>`<button data-q="${i}" data-k="${k}">${k}</button>`).join('')}</span></div><div class="fb" id="dqf${i}"></div></div>`).join('');
+$('dquiz').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const [a,bb,c]=DQ[+b.dataset.q];const D=bb*bb-4*a*c;const n=D>0?2:D===0?1:0;
+ $('dqf'+b.dataset.q).innerHTML=(+b.dataset.k===n?'<span class="ok">Ճիշտ է։</span> ':'<span class="no">Սխալ է։</span> ')+`D = ${par(bb)}² − 4 · ${par(a)} · ${par(c)} = ${fmt(D)} ${D>0?'&gt; 0 → 2 արմատ':D===0?'= 0 → 1 արմատ':'&lt; 0 → արմատ չկա'}`});
+
+/* solver + graph */
+function graph(a,b,c,roots){const xv=-b/(2*a);let half=4;if(roots.length===2)half=Math.max(3,Math.abs(roots[0]-roots[1])/2+2);
+ const x0=xv-half,x1=xv+half,N=120,pts=[];let ymin=0,ymax=0;
+ for(let i=0;i<=N;i++){const x=x0+(x1-x0)*i/N,y=a*x*x+b*x+c;pts.push([x,y]);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y)}
+ const pad=(ymax-ymin)*.1||1;ymin-=pad;ymax+=pad;const W=400,H=260;const X=x=>(x-x0)/(x1-x0)*W,Y=y=>H-(y-ymin)/(ymax-ymin)*H;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Պարաբոլի գրաֆիկ"><line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5"/>`;
+ if(x0<0&&x1>0)s+=`<line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5"/>`;
+ s+=`<polyline fill="none" stroke="#5148c4" stroke-width="3.5" points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;
+ roots.forEach((r,i)=>{s+=`<circle cx="${X(r)}" cy="${Y(0)}" r="6" fill="#2468c9"/><text x="${X(r)}" y="${Y(0)+(a>0?-12:24)}" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">${roots.length===1?'x':'x'+(i?'₂':'₁')} = ${fmt(r)}</text>`});
+ return s+'</svg>'}
+function solve(){const a=val($('sa').value),b=val($('sb').value),c=val($('sc').value);const o=$('sout');
+ if([a,b,c].some(isNaN)){o.innerHTML='<span class="no">Գրիր երեք թվերը։</span>';$('sgraph').innerHTML='';return}
+ if(a===0){o.innerHTML='<span class="no">a-ն չի կարող 0 լինել</span>. այդ դեպքում x² չկա, և հավասարումը քառակուսային չէ։';$('sgraph').innerHTML='';return}
+ const D=b*b-4*a*c;let h=`<p class="math">${eqStr(a,b,c)}</p><div class="sol">`;
+ h+=`<div><b>1.</b> a = ${fmt(a)}, b = ${fmt(b)}, c = ${fmt(c)}</div>`;
+ h+=`<div><b>2.</b> D = b² − 4ac = ${par(b)}² − 4 · ${par(a)} · ${par(c)} = ${fmt(b*b)} ${4*a*c>=0?'−':'+'} ${fmt(Math.abs(4*a*c))} = <b>${fmt(D)}</b></div>`;
+ let roots=[];
+ if(D>0){const q=Math.sqrt(D);const r1=(-b+q)/(2*a),r2=(-b-q)/(2*a);roots=[r1,r2];const sq=nice(q)?fmt(q):'√'+fmt(D);
+  h+=`<div><b>3.</b> D &gt; 0 → երկու արմատ</div><div><b>4.</b> x₁,₂ = ${F('−b ± √D','2a')} = ${F(fmt(-b)+' ± '+sq,fmt(2*a))}</div>`;
+  h+=`<div><b>5.</b> x₁ ${nice(r1)?'=':'≈'} <b>${fmt(r1)}</b>, &nbsp; x₂ ${nice(r2)?'=':'≈'} <b>${fmt(r2)}</b></div>`}
+ else if(D===0){const r=-b/(2*a);roots=[r];h+=`<div><b>3.</b> D = 0 → մեկ արմատ</div><div><b>4.</b> x = ${F('−b','2a')} = ${F(fmt(-b),fmt(2*a))} = <b>${fmt(r)}</b></div>`}
+ else h+=`<div><b>3.</b> D &lt; 0 → <b>արմատներ չկան</b>։ Գրաֆիկը x առանցքը չի հատում։</div>`;
+ if(D>=0){const S=roots.length===2?roots[0]+roots[1]:2*roots[0],P=roots.length===2?roots[0]*roots[1]:roots[0]**2;
+  h+=`<div><b>Ստուգում Վիետով.</b> x₁ + x₂ = ${fmt(S)} = −${F('b','a')} ✓, &nbsp; x₁x₂ = ${fmt(P)} = ${F('c','a')} ✓</div>`}
+ o.innerHTML=h+'</div>';$('sgraph').innerHTML=graph(a,b,c,roots)}
+$('sgo').onclick=solve;solve();
+
+/* 4. vieta trainer */
+tog('whyV','whyVt');
+let vt=[2,3];
+const rnd=()=>{let r=0;while(r===0)r=Math.floor(Math.random()*19)-9;return r};
+function newVt(){vt=[rnd(),rnd()];$('vtEq').textContent=eqStr(1,-(vt[0]+vt[1]),vt[0]*vt[1]);$('vt1').value='';$('vt2').value='';$('vtFb').innerHTML=''}
+$('vtNew').onclick=newVt;
+$('vtHint').onclick=()=>{$('vtFb').innerHTML=`Արտադրյալը պետք է լինի <b>${fmt(vt[0]*vt[1])}</b>, գումարը՝ <b>${fmt(vt[0]+vt[1])}</b>։ Սկզբում գրիր ${fmt(vt[0]*vt[1])}-ի բոլոր բաժանարարների զույգերը։`};
+$('vtCheck').onclick=()=>{const u=[val($('vt1').value),val($('vt2').value)];const ok=(u[0]===vt[0]&&u[1]===vt[1])||(u[0]===vt[1]&&u[1]===vt[0]);
+ $('vtFb').innerHTML=ok?'<span class="ok">Ճիշտ է։ Ապրե՛ս։</span> Սեղմիր «Նոր օրինակ»։':`<span class="no">Դեռ ոչ։</span> Քո թվերի գումարը՝ ${isNaN(u[0]+u[1])?'?':fmt(u[0]+u[1])}, արտադրյալը՝ ${isNaN(u[0]*u[1])?'?':fmt(u[0]*u[1])}։ Պետք է՝ ${fmt(vt[0]+vt[1])} և ${fmt(vt[0]*vt[1])}։`};
+newVt();
+
+/* 5. exercises */
+const EQIN='<span class="math">x² + </span><input class="p"><span class="math">x + </span><input class="q"><span class="math"> = 0</span>';
+const EX=[
+{n:134,t:'num',c:'x² − 7x + 4 = 0 հավասարման արմատներն են x₁ և x₂ թվերը։ Հաշվե՛ք տրված արտահայտության արժեքը.',
+pre:'Վիետի թեորեմով՝ <b>x₁ + x₂ = 7</b>, <b>x₁x₂ = 4</b>։ (D = 49 − 16 = 33 &gt; 0, արմատներ կան։)',
+it:[['ա','2x₁ + 2x₂',14,'Ընդհանուր 2-ը դուրս բեր փակագծից։',['2x₁ + 2x₂ = 2(x₁ + x₂)','= 2 · 7 = <b>14</b>']],
+['բ','5x₁x₂',20,'x₁x₂-ն արդեն գիտենք։',['5x₁x₂ = 5 · 4 = <b>20</b>']],
+['գ','x₁² + x₂² + 2x₁x₂',49,'Սա լրիվ քառակուսի է։',['x₁² + 2x₁x₂ + x₂² = (x₁ + x₂)²','= 7² = <b>49</b>']],
+['դ','√(x₁x₂)',2,'Տեղադրիր x₁x₂-ի արժեքը։',['√(x₁x₂) = √4 = <b>2</b>']],
+['ե','3x₁ + 3x₂ − 7x₁x₂',-7,'Առաջին երկու անդամից 3-ը դուրս բեր։',['= 3(x₁ + x₂) − 7x₁x₂','= 3 · 7 − 7 · 4 = 21 − 28 = <b>−7</b>']],
+['զ','x₁² + x₂²',41,'Գրքի հուշումը՝ x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂։',['x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂','= 7² − 2 · 4 = 49 − 8 = <b>41</b>']],
+['է','(x₁ + 1)(x₂ + 1)',12,'Բաց փակագծերը՝ ամեն անդամ բազմապատկիր ամեն անդամով։',['= x₁x₂ + x₁ + x₂ + 1 = x₁x₂ + (x₁ + x₂) + 1','= 4 + 7 + 1 = <b>12</b>']],
+['ը','x₁ + x₂ − 5√(x₁x₂)',-3,'Երկու մասն էլ արդեն գիտես։',['= 7 − 5 · √4 = 7 − 5 · 2','= 7 − 10 = <b>−3</b>']]]},
+{n:135,t:'num',c:'2x² − 10x + 5 = 0 հավասարման արմատներն են x₁ և x₂ թվերը։ Հաշվե՛ք տրված արտահայտության արժեքը.',
+pre:`Հավասարումը բերված չէ (a = 2)։ Ըստ Վիետի՝ <b>x₁ + x₂ = −${F('−10','2')} = 5</b>, <b>x₁x₂ = ${F('5','2')} = 2,5</b>։ D = 100 − 40 = 60 &gt; 0։`,
+it:[['ա','x₁² + x₂² − 3x₁x₂',12.5,'x₁² + x₂²-ը փոխարինիր (x₁ + x₂)² − 2x₁x₂-ով։',['= (x₁ + x₂)² − 2x₁x₂ − 3x₁x₂ = (x₁ + x₂)² − 5x₁x₂','= 25 − 5 · 2,5 = 25 − 12,5 = <b>12,5</b>']],
+['բ','x₁x₂(x₁ + x₂)',12.5,'Պարզապես տեղադրիր։',['= 2,5 · 5 = <b>12,5</b>']],
+['գ','6x₁²x₂ + 6x₁x₂²',75,'Ընդհանուր արտադրիչը 6x₁x₂ է։',['= 6x₁x₂(x₁ + x₂)','= 6 · 2,5 · 5 = 15 · 5 = <b>75</b>']],
+['դ','x₁² + x₂²',20,'x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂',['= 5² − 2 · 2,5','= 25 − 5 = <b>20</b>']],
+['ե','x₁³ + x₂³',87.5,'x₁³ + x₂³ = (x₁ + x₂)³ − 3x₁x₂(x₁ + x₂)',['= (x₁ + x₂)³ − 3x₁x₂(x₁ + x₂)','= 5³ − 3 · 2,5 · 5 = 125 − 37,5 = <b>87,5</b>']],
+['զ',`(${F('x₁','2')} + 3)(${F('x₂','2')} + 3)`,17.125,'Բաց փակագծերը և խմբավորիր x₁ + x₂-ը։',[`= ${F('x₁x₂','4')} + ${F('3x₁','2')} + ${F('3x₂','2')} + 9 = ${F('x₁x₂','4')} + ${F('3(x₁ + x₂)','2')} + 9`,`= ${F('2,5','4')} + ${F('3 · 5','2')} + 9 = 0,625 + 7,5 + 9 = <b>17,125</b> (կամ ${F('137','8')})`]],
+['է','(x₁ − x₂)²',15,'(x₁ − x₂)² = (x₁ + x₂)² − 4x₁x₂',['= x₁² − 2x₁x₂ + x₂² = (x₁ + x₂)² − 4x₁x₂','= 25 − 4 · 2,5 = 25 − 10 = <b>15</b>']],
+['ը','(√x₁ − √x₂)²',5-Math.sqrt(10),'Երկու արմատն էլ դրական է (գումարն ու արտադրյալը դրական են), ուրեմն √x₁ և √x₂ գոյություն ունեն։ Բաց քառակուսին։',['= (√x₁)² − 2√x₁·√x₂ + (√x₂)² = (x₁ + x₂) − 2√(x₁x₂)','= 5 − 2√2,5 = 5 − √(4 · 2,5) = <b>5 − √10</b> ≈ 1,84'],1]]},
+{n:136,t:'eq',c:'Կազմե՛ք հավասարում, որի x₁ և x₂ արմատները բավարարում են տրված պայմաններին.',
+pre:'Հակադարձ թեորեմով հավասարումն է՝ <b>x² − (x₁ + x₂)x + x₁x₂ = 0</b>։ Գրիր վանդակներում x-ի գործակիցը և ազատ անդամը։',
+it:[['ա','x₁ + x₂ = −7 և x₁x₂ = −9',[7,-9],'x-ի գործակիցը գումարն է <b>հակառակ նշանով</b>։',['x² − (x₁ + x₂)x + x₁x₂ = 0','x² − (−7)x + (−9) = 0','<b>x² + 7x − 9 = 0</b>']],
+['բ','x₁x₂ = −5 և 3x₁ + 3x₂ + 2x₁x₂ = 2',[-4,-5],'Երկրորդ պայմանից գտիր x₁ + x₂-ը։',['3(x₁ + x₂) + 2x₁x₂ = 2','3(x₁ + x₂) + 2 · (−5) = 2 ⇒ 3(x₁ + x₂) = 12 ⇒ x₁ + x₂ = 4','<b>x² − 4x − 5 = 0</b> (արմատներն են 5 և −1)']],
+['գ','x₁ + x₂ = 2 և x₁² + x₂² = 6',[-2,-1],'x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂',['6 = 2² − 2x₁x₂ ⇒ 2x₁x₂ = 4 − 6 = −2 ⇒ x₁x₂ = −1','<b>x² − 2x − 1 = 0</b>']],
+['դ','x₁ = 6 − x₂ և x₁(x₂ + 2) = 5 − 2x₂',[-6,-7],'Առաջին պայմանից x₁ + x₂ = 6։ Երկրորդում բաց փակագծերը։',['x₁ = 6 − x₂ ⇒ x₁ + x₂ = 6','x₁x₂ + 2x₁ = 5 − 2x₂ ⇒ x₁x₂ + 2x₁ + 2x₂ = 5','x₁x₂ + 2(x₁ + x₂) = 5 ⇒ x₁x₂ + 12 = 5 ⇒ x₁x₂ = −7','<b>x² − 6x − 7 = 0</b> (արմատներն են 7 և −1)']]]},
+{n:137,t:'eq',c:'Դիցուք x₁-ը և x₂-ը x² + 7x + 4 = 0 հավասարման արմատներն են։ Կազմե՛ք քառակուսային հավասարում, որի արմատներն են տրված թվերը.',
+pre:'Սկզբում՝ <b>x₁ + x₂ = −7</b>, <b>x₁x₂ = 4</b>։ Հետո գտիր <b>նոր</b> արմատների գումարը (S) և արտադրյալը (P) և գրիր՝ x² − Sx + P = 0։',
+it:[['ա','x₁ + x₂ և 9',[-2,-63],'Նոր արմատները −7 և 9 թվերն են։',['Նոր արմատներ՝ −7 և 9','S = −7 + 9 = 2, P = −7 · 9 = −63','<b>x² − 2x − 63 = 0</b>']],
+['բ','x₁ + x₂ և x₁x₂',[3,-28],'Նոր արմատները −7 և 4 թվերն են։',['Նոր արմատներ՝ −7 և 4','S = −3, P = −28','<b>x² + 3x − 28 = 0</b>']],
+['գ','2x₁ և 2x₂',[14,16],'S = 2x₁ + 2x₂ = 2(x₁ + x₂), P = 2x₁ · 2x₂ = 4x₁x₂',['S = 2(x₁ + x₂) = 2 · (−7) = −14','P = 4x₁x₂ = 4 · 4 = 16','<b>x² + 14x + 16 = 0</b>']],
+['դ','x₁ + 1 և x₂ + 1',[5,-2],'Սա գրքի օրինակն է։',['S = (x₁ + 1) + (x₂ + 1) = (x₁ + x₂) + 2 = −7 + 2 = −5','P = (x₁ + 1)(x₂ + 1) = x₁x₂ + x₁ + x₂ + 1 = 4 − 7 + 1 = −2','<b>x² + 5x − 2 = 0</b>']],
+['ե','x₁ + x₂ և √(x₁x₂)',[5,-14],'Նոր արմատները −7 և √4 = 2 թվերն են։',['Նոր արմատներ՝ −7 և 2','S = −5, P = −14','<b>x² + 5x − 14 = 0</b>']],
+['զ','x₁ + 3 և x₂ + 3',[1,-8],'Ինչպես «դ» օրինակում, միայն 1-ի փոխարեն 3։',['S = (x₁ + x₂) + 6 = −7 + 6 = −1','P = x₁x₂ + 3(x₁ + x₂) + 9 = 4 − 21 + 9 = −8','<b>x² + x − 8 = 0</b>']],
+['է',`${F('x₁','2')} + 5 և ${F('x₂','2')} + 5`,[-6.5,8.5],'S = (x₁ + x₂)/2 + 10, իսկ P-ի համար բաց փակագծերը։',[`S = ${F('x₁ + x₂','2')} + 10 = −3,5 + 10 = 6,5`,`P = ${F('x₁x₂','4')} + ${F('5(x₁ + x₂)','2')} + 25 = 1 − 17,5 + 25 = 8,5`,'<b>x² − 6,5x + 8,5 = 0</b>, կամ 2-ով բազմապատկելով՝ <b>2x² − 13x + 17 = 0</b>']],
+['ը','−x₁ − x₂ և x₁ + x₂ + 1',[-1,-42],'−x₁ − x₂ = −(x₁ + x₂) = 7, իսկ x₁ + x₂ + 1 = −6։',['Նոր արմատներ՝ 7 և −6','S = 1, P = −42','<b>x² − x − 42 = 0</b>']]]},
+{n:138,t:'val',v:'a',c:'a-ի ո՞ր արժեքի դեպքում x² − 6x + a = 0 հավասարման համար.',
+pre:'Վիետով՝ <b>x₁ + x₂ = 6</b>, <b>x₁x₂ = a</b>։ Արմատներ կան, երբ D = 36 − 4a ≥ 0, այսինքն <b>a ≤ 9</b>։ Պատասխանը միշտ ստուգիր այս պայմանով։',
+it:[['ա','x₁x₂ = 3',3,'x₁x₂-ը հենց a-ն է։',['x₁x₂ = a ⇒ <b>a = 3</b>','3 ≤ 9, արմատներ կան ✓']],
+['բ','x₁x₂² + x₂x₁² = 12',2,'Ընդհանուր արտադրիչը x₁x₂ է։',['x₁x₂² + x₂x₁² = x₁x₂(x₂ + x₁) = a · 6','6a = 12 ⇒ <b>a = 2</b> ✓']],
+['գ','x₁ = 2x₂',8,'Տեղադրիր x₁ = 2x₂ գումարի մեջ։',['x₁ + x₂ = 2x₂ + x₂ = 3x₂ = 6 ⇒ x₂ = 2, x₁ = 4','a = x₁x₂ = 4 · 2 = <b>8</b> (8 ≤ 9 ✓)']],
+['դ','x₁² + x₂² = 48',-6,'x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂',['(x₁ + x₂)² − 2x₁x₂ = 36 − 2a','36 − 2a = 48 ⇒ −2a = 12 ⇒ <b>a = −6</b> ✓']]]},
+{n:139,t:'val',v:'c',c:'x² − 12x + c = 0 քառակուսի հավասարման մեծ և փոքր արմատների տարբերությունը 2 է։ Գտե՛ք c-ն։',
+pre:'Մեզ հայտնի է երկու բան՝ արմատների <b>գումարը</b> (Վիետից) և <b>տարբերությունը</b> (պայմանից)։',
+it:[['','c = ?',35,'Կազմիր համակարգ՝ x₁ + x₂ = 12 և x₁ − x₂ = 2, ապա գումարիր։',['x₁ + x₂ = 12 (Վիետ), x₁ − x₂ = 2 (պայման)','Գումարենք՝ 2x₁ = 14 ⇒ x₁ = 7, x₂ = 5','c = x₁x₂ = 7 · 5 = <b>35</b>','Ստուգում՝ x² − 12x + 35 = 0 → 7 և 5 ✓']]]}];
+let done={};try{done=JSON.parse(localStorage.getItem('kvadr-vieta-v1')||'{}')}catch(e){}
+const total=EX.reduce((s,e)=>s+e.it.length,0);
+function saveP(){try{localStorage.setItem('kvadr-vieta-v1',JSON.stringify(done))}catch(e){}const k=Object.keys(done).length;$('pcount').textContent=k+' / '+total;$('pbar').style.width=(k/total*100)+'%';
+ document.querySelectorAll('#exChips button').forEach(b=>{const e=EX[+b.dataset.e];const d=e.it.filter((_,i)=>done[e.n+'-'+i]).length;b.textContent=e.n+(d===e.it.length?' ✓':` (${d}/${e.it.length})`)})}
+let cur=0;
+$('exChips').innerHTML=EX.map((e,i)=>`<button data-e="${i}">${e.n}</button>`).join('');
+function renderEx(){const e=EX[cur];document.querySelectorAll('#exChips button').forEach(b=>b.classList.toggle('on',+b.dataset.e===cur));
+ $('exBody').innerHTML=`<h3>${e.n}.</h3><p>${e.c}</p><div class="note"><span class="lbl">Սկսենք այստեղից</span>${e.pre}</div>`+e.it.map((it,i)=>{
+  const inp=e.t==='eq'?EQIN:e.t==='val'?`<span class="math">${e.v} = </span><input class="v w">`:'<span class="math">= </span><input class="v w">';
+  return `<div class="item${done[e.n+'-'+i]?' done':''}" data-i="${i}"><div class="ihead">${it[0]?`<span class="letter">${it[0]})</span>`:''}<span class="math">${it[1]}</span></div>
+  <div class="row" style="margin-top:8px">${inp}</div>
+  <div class="row" style="margin-top:8px"><button class="btn-main" data-a="chk">Ստուգել</button><button data-a="hint">Հուշում</button><button data-a="sol">Քայլ առ քայլ լուծում</button></div>
+  <div class="fb"></div><div class="hint">${it[3]}</div><div class="sol"></div></div>`}).join('')+
+  `<div class="row" style="margin-top:12px">${cur>0?`<button data-nav="-1">◂ ${EX[cur-1].n}</button>`:''}${cur<EX.length-1?`<button data-nav="1">${EX[cur+1].n} ▸</button>`:''}</div>`}
+$('exChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.e;renderEx()});
+$('exBody').addEventListener('click',ev=>{const nb=ev.target.closest('button[data-nav]');if(nb){cur+=+nb.dataset.nav;renderEx();window.scrollTo({top:0});return}
+ const b=ev.target.closest('button[data-a]');if(!b)return;const box=b.closest('.item'),i=+box.dataset.i,e=EX[cur],it=e.it[i],fb=box.querySelector('.fb');
+ if(b.dataset.a==='hint'){const h=box.querySelector('.hint');h.style.display=h.style.display==='block'?'none':'block';return}
+ if(b.dataset.a==='sol'){const s=box.querySelector('.sol');const n=s.children.length;if(n<it[4].length){s.insertAdjacentHTML('beforeend',`<div>${it[4][n]}</div>`)}
+  if(s.children.length>=it[4].length){b.textContent='Լուծումն ամբողջական է';b.disabled=true}else b.textContent='Հաջորդ քայլ ▸';return}
+ let ok=false;
+ if(e.t==='eq'){const p=val(box.querySelector('.p').value),q=val(box.querySelector('.q').value);ok=Math.abs(p-it[2][0])<1e-9&&Math.abs(q-it[2][1])<1e-9;
+  if(!ok){const sp=Math.abs(p-it[2][0])<1e-9,sq=Math.abs(q-it[2][1])<1e-9;fb.innerHTML=isNaN(p)||isNaN(q)?'<span class="no">Լրացրու երկու վանդակն էլ։</span> Եթե անդամը չկա, գրիր 0, իսկ «x»-ի դեպքում՝ 1։':`<span class="no">Դեռ ոչ։</span> ${sp?'x-ի գործակիցը ճիշտ է, ստուգիր ազատ անդամը (արտադրյալը)։':sq?'Ազատ անդամը ճիշտ է, ստուգիր x-ի գործակիցը. այն գումարն է <b>հակառակ նշանով</b>։':'Երկուսն էլ ստուգիր։ Նայիր հուշումը։'}`}}
+ else{const v=val(box.querySelector('.v').value);ok=Math.abs(v-it[2])<1e-6||(it[5]&&Math.abs(v-it[2])<0.01);
+  if(!ok)fb.innerHTML=isNaN(v)?'<span class="no">Գրիր պատասխանը թվով։</span>':'<span class="no">Դեռ ոչ։</span> Ստուգիր նշանները և հաշվարկը, կամ բաց հուշումը։'}
+ if(ok){fb.innerHTML='<span class="ok">Ճիշտ է։ Ապրե՛ս։</span>';box.classList.add('done');done[e.n+'-'+i]=1;saveP()}});
+renderEx();saveP();
+
+/* 6. game */
+tog('gHint','gHintT');tog('gWhy','gWhyT');
+const pairOk=(a,b,r)=>{const u=[val($(a).value),val($(b).value)];return (Math.abs(u[0]-r[0])<1e-9&&Math.abs(u[1]-r[1])<1e-9)||(Math.abs(u[0]-r[1])<1e-9&&Math.abs(u[1]-r[0])<1e-9)};
+$('g1c').onclick=()=>{$('g1f').innerHTML=pairOk('g1a','g1b',[2,2.5])?'<span class="ok">Ճիշտ է՝ 2 և 2,5</span>':'<span class="no">Դեռ ոչ։</span> D = 1, x = (9 ± 1)/4'};
+$('g2c').onclick=()=>{$('g2f').innerHTML=pairOk('g2a','g2b',[-2,-2.5])?'<span class="ok">Ճիշտ է՝ −2 և −2,5</span>':'<span class="no">Դեռ ոչ։</span> D = 1, x = (−9 ± 1)/4'};
+const GO=['Արմատները նույնն են','Արմատները հակադիր թվեր են','Արմատները 2 անգամ մեծ են','Կապ չկա'];
+$('gOpts').innerHTML=GO.map((t,i)=>`<button data-g="${i}">${t}</button>`).join('');
+$('gOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('gOf').innerHTML=+b.dataset.g===1?'<span class="ok">Ճիշտ է։</span> 2 և −2, 2,5 և −2,5. արմատները հակադիր են։ Հիմա բաց հիմնավորումը։':'<span class="no">Նորից նայիր արմատներին.</span> 2 ↔ −2, 2,5 ↔ −2,5'});
+function pair(){const a=val($('pa').value),b=val($('pb').value),c=val($('pc').value);
+ if([a,b,c].some(isNaN)||a===0){$('pout').innerHTML='<span class="no">Գրիր a ≠ 0, b, c թվերը։</span>';return}
+ const rs=(a,b,c)=>{const D=b*b-4*a*c;if(D<0)return 'արմատներ չկան (D &lt; 0)';if(D===0)return 'x = '+fmt(-b/(2*a));const q=Math.sqrt(D);const r1=(-b+q)/(2*a),r2=(-b-q)/(2*a);return `x₁ ${nice(r1)?'=':'≈'} ${fmt(r1)}, x₂ ${nice(r2)?'=':'≈'} ${fmt(r2)}`};
+ $('pout').innerHTML=`<div class="grid2"><div class="case"><p class="math">${eqStr(a,b,c)}</p>${rs(a,b,c)}</div><div class="case"><p class="math">${eqStr(a,-b,c)}</p>${rs(a,-b,c)}</div></div>`}
+$('pgo').onclick=pair;pair();
+}
+</script>
+</body>
+</html>
