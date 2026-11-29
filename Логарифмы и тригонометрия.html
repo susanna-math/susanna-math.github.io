@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Логарифмы и тригонометрия</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: спокойный учитель, говорит с ребёнком напрямую
+   IDEA: тетрадь с закладками — каждая тема на своей странице
+   PICTURE: живые графики и «машина логарифмов»
+   COLOUR and TYPE: светло-голубой фон, лавандовые карточки, тёмные чёткие буквы; PT Serif + PT Sans
+   LAYOUT: меню сверху, одна тема на экране, задания с проверкой */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3fd,#141829);--card:light-dark(#ffffff,#1d2238);--lav:light-dark(#efeafd,#272b48);
+--ink:light-dark(#1b1f3b,#e9ebf7);--soft:light-dark(#4b5078,#b4b8d6);--blue:light-dark(#2f5ad0,#8aa8ff);
+--acc:light-dark(#6a46cf,#b9a2ff);--ok:light-dark(#17803f,#6fd99a);--okbg:light-dark(#e5f6ea,#183a27);
+--bad:light-dark(#b8322b,#ff8f86);--badbg:light-dark(#fbe9e7,#3e1f22);--line:light-dark(#d3daf2,#353b5c);
+--shade:light-dark(rgba(106,70,207,.16),rgba(185,162,255,.2));--grid:light-dark(#e3e8f6,#272c47);--hy:light-dark(#5f8c6e,#8fc4a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"PT Serif",Georgia,serif;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(28px,5vw,42px);text-wrap:balance}
+h2{font-size:clamp(24px,3.6vw,32px);color:var(--acc)}
+h3{font-size:21px;margin-top:1.4em}
+header{padding:28px max(5vw,16px) 8px;max-width:1100px;margin:auto}
+.hyt{color:var(--hy);margin:.2em 0 .4em;font-size:17px}
+.author{color:var(--soft);font-size:15px;margin:0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+nav .in{display:flex;flex-wrap:wrap;gap:8px;max-width:1100px;margin:auto}
+nav button{font:inherit;font-size:15px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:1100px;margin:auto;padding:24px max(5vw,16px) 60px}
+.sec{display:none}.sec.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:14px 0}
+.rule{background:var(--lav);border-radius:16px;padding:16px 20px;margin:14px 0;font-size:18px}
+.rule b{color:var(--acc)}
+.big{font-size:22px;font-family:"PT Serif",serif}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.f{display:inline-block;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.88em;margin:0 2px;line-height:1.15}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+sub,sup{font-size:.72em}
+.ex{border-left:4px solid var(--blue);padding:4px 0 4px 16px;margin:16px 0}
+.ex ol{margin:.4em 0;padding-left:1.3em}.ex li{margin:.25em 0}
+.ans{font-weight:700;color:var(--ok)}
+.warn{background:var(--badbg);border-radius:12px;padding:10px 14px;margin:10px 0}
+details.hy{margin:4px 0 0}
+details.hy summary{list-style:none;cursor:pointer;color:var(--hy);font-size:14px;width:max-content;padding:2px 6px}
+details.hy summary::-webkit-details-marker{display:none}
+details.hy summary::before{content:"▸";display:inline-block;transition:transform .2s}
+details.hy[open] summary::before{transform:rotate(90deg)}
+details.hy p{color:var(--hy);font-size:14px;margin:2px 0 0;font-weight:400}
+.fig{position:relative;height:300px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.gr{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--soft);stroke-width:1.4}.as{stroke:var(--bad);stroke-dasharray:5 5;stroke-width:1.2}
+.hl{stroke-dasharray:7 5;stroke-width:2}.cv{fill:none;stroke-width:3}.sh{fill:var(--shade)}
+.tk{fill:var(--soft);font-size:13px;font-family:"PT Sans",sans-serif}.hlt,.pl{font-size:14px;font-weight:700;font-family:"PT Sans",sans-serif}.pl{fill:var(--acc)}
+.pc{fill:var(--acc);stroke:var(--card);stroke-width:2}.po{fill:var(--card);stroke:var(--acc);stroke-width:2.5}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.ctrl label{font-size:15px;color:var(--soft)}
+.chip{font:inherit;font-size:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 12px;min-height:44px;min-width:44px;cursor:pointer}
+.chip.on{border-color:var(--acc);background:var(--lav);font-weight:700}
+select,input{font:inherit;font-size:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;min-height:44px}
+input[type=range]{padding:0;min-height:0;width:160px;accent-color:var(--acc)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.out{background:var(--lav);border-radius:12px;padding:12px 16px;margin:8px 0;font-size:18px}
+.task{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0}
+.task.done{border-color:var(--ok)}
+.q{font-size:19px;margin-bottom:10px}.q b{color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row input{width:170px}
+.btn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:10px;padding:10px 18px;min-height:44px;background:var(--blue);color:#fff;cursor:pointer}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.opt{font:inherit;font-size:17px;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+.opt.good{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.fmt{font-size:14px;color:var(--soft);margin:6px 0 0}
+.msg{margin:8px 0 0;font-weight:700}.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}
+.more{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.lnk{font:inherit;font-size:15px;background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;padding:8px 0;min-height:40px}
+.hintbox,.solbox{background:var(--lav);border-radius:12px;padding:10px 16px;margin-top:8px}
+.solbox ol{margin:.3em 0;padding-left:1.3em}
+.score{position:sticky;top:64px;z-index:4;background:var(--okbg);color:var(--ok);font-weight:700;border-radius:12px;padding:10px 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.score .lnk{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:17px}th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}th{background:var(--lav)}
+.scroll{overflow-x:auto}
+.nextb{margin-top:24px}
+footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 30px}
+@media(max-width:600px){body{font-size:16px}.q{font-size:18px}.fig{height:250px}nav{position:static}.score{top:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Логарифмы и тригонометрия: готовимся к контрольной</h1>
+<p class="hyt">Լոգարիթմներ և եռանկյունաչափություն</p>
+<p class="author">Автор урока: Сусанна Лерниковна Ованнисян</p>
+</header>
+<nav><div class="in" id="nav"></div></nav>
+<main>
+
+<!-- 1 -->
+<section class="sec" id="log" data-t="1. Что такое логарифм">
+<h2>1. Что такое логарифм</h2>
+<div class="card">
+<p><b>Как работать с уроком:</b> читай тему → смотри примеры → решай «Попробуй сам» → в конце открой «Контрольную». Задачи контрольной сначала решай в тетради, потом вводи ответ.</p>
+</div>
+<p>Смотри: мы знаем, что <span class="f">2<sup>3</sup> = 8</span>. А теперь вопрос наоборот: <b>в какую степень нужно возвести 2, чтобы получилось 8?</b> Ответ: в 3-ю. Вот этот ответ и называется логарифмом:</p>
+<p class="big" style="text-align:center">log<sub>2</sub> 8 = 3, потому что 2<sup>3</sup> = 8</p>
+<div class="rule">
+<b>Определение.</b> Логарифм числа <i>b</i> по основанию <i>a</i> — это показатель степени, в которую нужно возвести <i>a</i>, чтобы получить <i>b</i>.
+<p class="big" style="margin:.4em 0">log<sub>a</sub> b = c &nbsp;⇔&nbsp; a<sup>c</sup> = b</p>
+Условия: <i>a</i> &gt; 0, <i>a</i> ≠ 1, <i>b</i> &gt; 0 (под логарифмом — только положительное число).
+<details class="hy"><summary></summary><p>b թվի a հիմքով լոգարիթմն այն ցուցիչն է, որով պետք է բարձրացնել a-ն, որպեսզի ստացվի b։ Պայմաններ՝ a &gt; 0, a ≠ 1, b &gt; 0։</p></details>
+</div>
+<div class="grid2">
+<div class="card"><b>Особые логарифмы</b><br>lg b = log<sub>10</sub> b (десятичный логарифм)<br>log<sub>a</sub> 1 = 0 &nbsp;(a<sup>0</sup> = 1)<br>log<sub>a</sub> a = 1 &nbsp;(a<sup>1</sup> = a)</div>
+<div class="card"><b>Нужные степени</b><br>a<sup>−n</sup> = <span class="fr"><span>1</span><span>a<sup>n</sup></span></span> &nbsp; например 3<sup>−2</sup> = <span class="fr"><span>1</span><span>9</span></span><br>√a = a<sup>1/2</sup>, &nbsp;∛a = a<sup>1/3</sup>, &nbsp;∜a = a<sup>1/4</sup><br>0,5 = <span class="fr"><span>1</span><span>2</span></span> = 2<sup>−1</sup></div>
+</div>
+<h3>Примеры</h3>
+<div class="ex"><b>log<sub>3</sub> <span class="fr"><span>1</span><span>9</span></span> = ?</b><ol><li>Спрашиваем: 3 в какой степени = <span class="fr"><span>1</span><span>9</span></span>?</li><li><span class="fr"><span>1</span><span>9</span></span> = <span class="fr"><span>1</span><span>3<sup>2</sup></span></span> = 3<sup>−2</sup>.</li><li>Ответ: <span class="ans">−2</span>.</li></ol></div>
+<div class="ex"><b>log<sub>7</sub> ∛7 = ?</b><ol><li>∛7 = 7<sup>1/3</sup>.</li><li>Ответ: <span class="ans">1/3</span>.</li></ol></div>
+<div class="ex"><b>log<sub>0,5</sub> 8 = ?</b><ol><li>0,5 = 2<sup>−1</sup>, а 8 = 2<sup>3</sup>.</li><li>(2<sup>−1</sup>)<sup>c</sup> = 2<sup>3</sup> → −c = 3 → c = −3.</li><li>Ответ: <span class="ans">−3</span>.</li></ol></div>
+<h3>Машина логарифмов</h3>
+<p>Выбери основание, потом нажми на число. Машина покажет, как думать.</p>
+<div class="ctrl" id="mBase"></div>
+<div class="ctrl" id="mNums"></div>
+<div class="out" id="mOut">Нажми на число.</div>
+<h3>Попробуй сам</h3>
+<div id="try1"></div>
+</section>
+
+<!-- 2 -->
+<section class="sec" id="formuly" data-t="2. Формулы">
+<h2>2. Свойства логарифмов (формулы)</h2>
+<p>Эти формулы помогут в задании 1. Основание везде одно и то же: <i>a</i>.</p>
+<div class="grid2">
+<div class="rule">① log<sub>a</sub> x + log<sub>a</sub> y = log<sub>a</sub>(x·y)<br><span class="fmt">сумма логарифмов → логарифм произведения</span></div>
+<div class="rule">② log<sub>a</sub> x − log<sub>a</sub> y = log<sub>a</sub> <span class="fr"><span>x</span><span>y</span></span><br><span class="fmt">разность → логарифм частного</span></div>
+<div class="rule">③ log<sub>a</sub> x<sup>p</sup> = p · log<sub>a</sub> x<br><span class="fmt">степень выносим вперёд (и обратно)</span></div>
+<div class="rule">④ log<sub>a<sup>k</sup></sub> x = <span class="fr"><span>1</span><span>k</span></span> · log<sub>a</sub> x<br><span class="fmt">например log<sub>121</sub> 11 = log<sub>11²</sub> 11 = ½</span></div>
+<div class="rule">⑤ a<sup>log<sub>a</sub> x</sup> = x<br><span class="fmt">основное логарифмическое тождество</span></div>
+<div class="rule">⑥ a<sup>m+n</sup> = a<sup>m</sup>·a<sup>n</sup>, &nbsp;(a<sup>m</sup>)<sup>n</sup> = a<sup>mn</sup><br><span class="fmt">свойства степеней</span></div>
+</div>
+<details class="hy"><summary></summary><p>Լոգարիթմների հատկություններ. գումարը՝ արտադրյալի լոգարիթմ, տարբերությունը՝ քանորդի լոգարիթմ, աստիճանի ցուցիչը դուրս է բերվում լոգարիթմի նշանից առաջ, a^(logₐx) = x։</p></details>
+<h3>Примеры</h3>
+<div class="ex"><b>log<sub>6</sub> 4 + log<sub>6</sub> 9</b><ol><li>Формула ①: log<sub>6</sub>(4·9) = log<sub>6</sub> 36.</li><li>6<sup>2</sup> = 36 → <span class="ans">2</span>.</li></ol></div>
+<div class="ex"><b>log<sub>25</sub> 5 − 4·log<sub>3</sub> ∜3</b><ol><li>25 = 5<sup>2</sup>, а 25<sup>1/2</sup> = 5 → log<sub>25</sub> 5 = ½.</li><li>∜3 = 3<sup>1/4</sup> → log<sub>3</sub> ∜3 = ¼, и 4·¼ = 1.</li><li>½ − 1 = <span class="ans">−½</span>.</li></ol></div>
+<div class="ex"><b>9<sup>1 + log<sub>3</sub> 5</sup></b><ol><li>Формула ⑥: 9<sup>1+log<sub>3</sub>5</sup> = 9<sup>1</sup> · 9<sup>log<sub>3</sub>5</sup>.</li><li>9 = 3<sup>2</sup>, значит 9<sup>log<sub>3</sub>5</sup> = (3<sup>log<sub>3</sub>5</sup>)<sup>2</sup> = 5<sup>2</sup> = 25 (формула ⑤).</li><li>9 · 25 = <span class="ans">225</span>.</li></ol></div>
+<h3>Попробуй сам</h3>
+<div id="try2"></div>
+</section>
+
+<!-- 3 -->
+<section class="sec" id="uravneniya" data-t="3. Уравнения">
+<h2>3. Логарифмические уравнения</h2>
+<div class="rule"><b>План решения</b><ol style="margin:.3em 0;padding-left:1.3em"><li>Записываем <b>ОДЗ</b>: всё, что под логарифмом, должно быть &gt; 0.</li><li>Приводим к виду log<sub>a</sub> f(x) = log<sub>a</sub> g(x) → тогда f(x) = g(x),<br>или к виду log<sub>a</sub> f(x) = c → тогда f(x) = a<sup>c</sup>.</li><li>Решаем обычное уравнение.</li><li>Проверяем: подходит ли корень по ОДЗ. Лишние корни вычёркиваем!</li></ol>
+<details class="hy"><summary></summary><p>ԹԱՏ (թույլատրելի արժեքների տիրույթ). լոգարիթմի նշանի տակ գտնվող արտահայտությունը պետք է լինի դրական։ Վերջում ստուգում ենք՝ արմատը պատկանո՞ւմ է ԹԱՏ-ին։</p></details></div>
+<p>Полезно: число можно записать как логарифм. Например, <span class="f">2 = lg 100</span>, потому что 10<sup>2</sup> = 100; <span class="f">3 = log<sub>4</sub> 64</span>.</p>
+<h3>Пример 1 (как в задании 2а)</h3>
+<div class="ex"><b>log<sub>∛2</sub> x = 6</b><ol><li>По определению: x = (∛2)<sup>6</sup>.</li><li>∛2 = 2<sup>1/3</sup>, значит x = 2<sup>6/3</sup> = 2<sup>2</sup> = 4.</li><li>Ответ: <span class="ans">4</span>.</li></ol></div>
+<h3>Пример 2 (как в задании 2б)</h3>
+<div class="ex"><b>2 lg x = lg(x + 6)</b><ol><li>ОДЗ: x &gt; 0 и x + 6 &gt; 0 → x &gt; 0.</li><li>2 lg x = lg x<sup>2</sup> (формула ③). Получаем lg x<sup>2</sup> = lg(x + 6).</li><li>x<sup>2</sup> = x + 6 → x<sup>2</sup> − x − 6 = 0 → x = 3 или x = −2.</li><li>x = −2 не подходит (x &gt; 0). Ответ: <span class="ans">3</span>.</li></ol></div>
+<h3>Пример 3 (как в задании 2в)</h3>
+<div class="ex"><b>lg(x + 2)<sup>2</sup> − 2 lg x = 2</b><ol><li>ОДЗ: x &gt; 0 (тогда и x + 2 ≠ 0).</li><li>2 lg x = lg x<sup>2</sup>. Формула ②: lg <span class="fr"><span>(x+2)<sup>2</sup></span><span>x<sup>2</sup></span></span> = lg 100.</li><li>(<span class="fr"><span>x+2</span><span>x</span></span>)<sup>2</sup> = 100 → <span class="fr"><span>x+2</span><span>x</span></span> = 10 или <span class="fr"><span>x+2</span><span>x</span></span> = −10.</li><li>x + 2 = 10x → x = <span class="fr"><span>2</span><span>9</span></span> ✓ ; &nbsp; x + 2 = −10x → x = −<span class="fr"><span>2</span><span>11</span></span> ✗ (не &gt; 0).</li><li>Ответ: <span class="ans">2/9</span>.</li></ol>
+<div class="warn"><b>Внимание!</b> lg(x+2)<sup>2</sup> — это логарифм <b>квадрата</b>. Квадрат всегда ≥ 0, поэтому не превращай его сразу в 2·lg(x+2): так можно потерять корень. Работай с квадратом целиком, как в примере.</div></div>
+<h3>Попробуй сам</h3>
+<div id="try3"></div>
+</section>
+
+<!-- 4 -->
+<section class="sec" id="neravenstva" data-t="4. Неравенства">
+<h2>4. Логарифмические неравенства</h2>
+<div class="rule"><b>Главное правило.</b> Убираем логарифмы с одинаковым основанием:<br>• если <b>a &gt; 1</b> — знак неравенства <b>сохраняем</b>;<br>• если <b>0 &lt; a &lt; 1</b> — знак <b>меняем на противоположный</b>.<br>И обязательно учитываем ОДЗ!
+<details class="hy"><summary></summary><p>Եթե հիմքը մեծ է 1-ից, անհավասարության նշանը պահպանվում է, իսկ եթե հիմքը 0-ի և 1-ի միջև է՝ նշանը փոխվում է հակառակի։</p></details></div>
+<p><b>Почему так?</b> Посмотри на график y = log<sub>a</sub> x. Меняй основание:</p>
+<div class="ctrl" id="lgBase"></div>
+<div class="fig"><svg id="gLog"></svg></div>
+<div class="out" id="lgOut"></div>
+<h3>Пример 1 (основание больше 1)</h3>
+<div class="ex"><b>log<sub>3</sub>(x − 2) &gt; 2</b><ol><li>ОДЗ: x − 2 &gt; 0 → x &gt; 2.</li><li>2 = log<sub>3</sub> 9. Основание 3 &gt; 1 → знак сохраняем: x − 2 &gt; 9 → x &gt; 11.</li><li>С ОДЗ: x &gt; 11. Ответ: <span class="ans">(11; +∞)</span>.</li></ol></div>
+<h3>Пример 2 (основание меньше 1)</h3>
+<div class="ex"><b>log<sub>0,5</sub>(3x − 1) &lt; log<sub>0,5</sub>(x + 3)</b><ol><li>ОДЗ: 3x − 1 &gt; 0 → x &gt; ⅓; x + 3 &gt; 0 → x &gt; −3. Вместе: x &gt; ⅓.</li><li>0,5 &lt; 1 → знак <b>меняем</b>: 3x − 1 &gt; x + 3 → 2x &gt; 4 → x &gt; 2.</li><li>С ОДЗ: x &gt; 2. Ответ: <span class="ans">(2; +∞)</span>.</li></ol></div>
+<h3>Пример 3 (дробь под логарифмом, как в задании 3в)</h3>
+<div class="ex"><b>log<sub>1/2</sub> <span class="fr"><span>10 − x</span><span>x</span></span> ≤ −1</b><ol><li>−1 = log<sub>1/2</sub> 2, потому что (½)<sup>−1</sup> = 2.</li><li>Основание ½ &lt; 1 → знак меняем: <span class="fr"><span>10 − x</span><span>x</span></span> ≥ 2. (Дробь ≥ 2 — значит, она и положительная, ОДЗ выполнено.)</li><li>Переносим 2: <span class="fr"><span>10 − x − 2x</span><span>x</span></span> ≥ 0 → <span class="fr"><span>10 − 3x</span><span>x</span></span> ≥ 0.</li><li><b>Метод интервалов:</b> нули: x = <span class="fr"><span>10</span><span>3</span></span> (числитель, точка закрашена) и x = 0 (знаменатель, точка выколота).<br>Знаки: при x &lt; 0 «−», между 0 и <span class="fr"><span>10</span><span>3</span></span> «+», при x &gt; <span class="fr"><span>10</span><span>3</span></span> «−».</li><li>Нужен «+»: ответ <span class="ans">(0; 10/3]</span>.</li></ol></div>
+<h3>Попробуй сам</h3>
+<div id="try4"></div>
+</section>
+
+<!-- 5 -->
+<section class="sec" id="znacheniya" data-t="5. Значения функции">
+<h2>5. Область определения и множество значений</h2>
+<div class="rule"><b>Область определения D(y)</b> — все x, при которых формула имеет смысл.<br><b>Множество значений E(y)</b> — все значения, которые может принимать y.
+<details class="hy"><summary></summary><p>Որոշման տիրույթ՝ x-ի բոլոր այն արժեքները, որոնց դեպքում բանաձևն իմաստ ունի։ Արժեքների բազմություն՝ y-ի բոլոր հնարավոր արժեքները։</p></details></div>
+<div class="card">sin x и cos x определены <b>для любого x</b> → D = ℝ (все числа).<br>И всегда: <span class="big">−1 ≤ sin x ≤ 1, &nbsp; −1 ≤ cos x ≤ 1</span></div>
+<h3>Пример</h3>
+<div class="ex"><b>y = 2cos x + 3</b><ol><li>D(y) = ℝ.</li><li>Начинаем с −1 ≤ cos x ≤ 1.</li><li>Умножаем всё на 2: −2 ≤ 2cos x ≤ 2.</li><li>Прибавляем 3: 1 ≤ 2cos x + 3 ≤ 5.</li><li>Ответ: D = ℝ, <span class="ans">E = [1; 5]</span>.</li></ol></div>
+<div class="warn">Если умножаем на <b>отрицательное</b> число, знаки неравенства переворачиваются: −1 ≤ cos x ≤ 1 → умножим на −3 → −3 ≤ −3cos x ≤ 3 (края поменялись местами).</div>
+<h3>Посмотри на графике: y = A·cos x + B</h3>
+<div class="ctrl"><label for="sA">A =</label><input type="range" id="sA" min="1" max="4" step="1" value="2"><b id="vA">2</b>&nbsp;&nbsp;<label for="sB">B =</label><input type="range" id="sB" min="-4" max="3" step="1" value="3"><b id="vB">3</b></div>
+<div class="fig"><svg id="gCos"></svg></div>
+<div class="out" id="cosOut"></div>
+<h3>Попробуй сам</h3>
+<div id="try5"></div>
+</section>
+
+<!-- 6 -->
+<section class="sec" id="chetnost" data-t="6. Чётность">
+<h2>6. Чётная или нечётная функция</h2>
+<div class="rule">Подставляем <b>−x</b> вместо x:<br>• если f(−x) = f(x) — функция <b>чётная</b> (график симметричен относительно оси y);<br>• если f(−x) = −f(x) — функция <b>нечётная</b> (симметрия относительно начала координат);<br>• если ни то, ни другое — <b>ни чётная, ни нечётная</b>.<br>Область определения должна быть симметричной (для ℝ — всегда да).
+<details class="hy"><summary></summary><p>Ֆունկցիան կոչվում է զույգ, եթե f(−x) = f(x), և կենտ, եթե f(−x) = −f(x)։</p></details></div>
+<div class="card"><b>Что нужно помнить:</b><br>cos(−x) = cos x (чётная) &nbsp;·&nbsp; sin(−x) = −sin x (нечётная)<br>(−x)<sup>2</sup> = x<sup>2</sup> &nbsp;·&nbsp; sin<sup>2</sup>(−x) = (−sin x)<sup>2</sup> = sin<sup>2</sup> x<br>cos(−2x) = cos 2x</div>
+<h3>Примеры</h3>
+<div class="ex"><b>y = x<sup>2</sup> + cos x</b><ol><li>f(−x) = (−x)<sup>2</sup> + cos(−x) = x<sup>2</sup> + cos x = f(x).</li><li>Ответ: <span class="ans">чётная</span>.</li></ol></div>
+<div class="ex"><b>y = sin x + x<sup>3</sup></b><ol><li>f(−x) = sin(−x) + (−x)<sup>3</sup> = −sin x − x<sup>3</sup> = −(sin x + x<sup>3</sup>) = −f(x).</li><li>Ответ: <span class="ans">нечётная</span>.</li></ol></div>
+<div class="ex"><b>y = sin x + cos x</b><ol><li>f(−x) = −sin x + cos x. Это не f(x) и не −f(x).</li><li>Ответ: <span class="ans">ни чётная, ни нечётная</span>.</li></ol></div>
+<h3>Попробуй сам</h3>
+<div id="try6"></div>
+</section>
+
+<!-- 7 -->
+<section class="sec" id="grafiki" data-t="7. Неравенства по графику">
+<h2>7. Решаем неравенства с помощью графика</h2>
+<div class="rule"><b>План</b><ol style="margin:.3em 0;padding-left:1.3em"><li>Рисуем график (sin x или tg x) на нужном промежутке.</li><li>Рисуем прямую y = c (число из правой части).</li><li>Находим точки пересечения (по таблице значений).</li><li>Берём те x, где график <b>ниже</b> прямой (для &lt;) или <b>выше</b> (для &gt;).</li><li>Знак &lt; или &gt; — скобки круглые ( ). Знак ≤ или ≥ — квадратные [ ]. У асимптоты tg x — всегда круглая скобка.</li></ol>
+<details class="hy"><summary></summary><p>Գրաֆիկով անհավասարություն լուծելիս գտնում ենք x-ի այն արժեքները, որոնց դեպքում գրաֆիկը գտնվում է y = c ուղղից ներքև (կամ վերև)։</p></details></div>
+<div class="scroll"><table>
+<tr><th>x</th><td>0</td><td>π/6</td><td>π/4</td><td>π/3</td><td>π/2</td></tr>
+<tr><th>sin x</th><td>0</td><td>1/2</td><td>√2/2</td><td>√3/2</td><td>1</td></tr>
+<tr><th>tg x</th><td>0</td><td>√3/3</td><td>1</td><td>√3</td><td>нет</td></tr>
+</table></div>
+<div class="card"><b>Как найти, где sin x = −½?</b> Сначала «опорный» угол: sin(π/6) = ½. Синус отрицателен в III и IV четвертях: x = π + π/6 = 7π/6 и x = 2π − π/6 = 11π/6.<br><b>Как найти второе решение tg x = c?</b> У тангенса период π: если tg(π/4) = 1, то и tg(π/4 − π) = tg(−3π/4) = 1.</div>
+<h3>Пример 1</h3>
+<div class="ex"><b>sin x &gt; ½ на [0; 2π]</b><ol><li>sin x = ½ при x = π/6 и x = π − π/6 = 5π/6.</li><li>Между ними график выше прямой y = ½.</li><li>Знак строгий → скобки круглые. Ответ: <span class="ans">(π/6; 5π/6)</span>.</li></ol></div>
+<h3>Пример 2</h3>
+<div class="ex"><b>tg x ≥ 1 на [−π; π]</b><ol><li>tg x = 1 при x = π/4 и x = π/4 − π = −3π/4.</li><li>Тангенс растёт на каждой ветви до асимптоты (x = −π/2 и x = π/2).</li><li>На ветви (π/2; π] тангенс отрицательный — там решений нет.</li><li>Ответ: <span class="ans">[−3π/4; −π/2) ∪ [π/4; π/2)</span>.</li></ol></div>
+<h3>Графический помощник</h3>
+<p>Выбери функцию, знак и число. Закрашенная полоса — это решения. Сначала подумай сам, потом нажми «Показать ответ».</p>
+<div class="ctrl"><button class="chip on" data-fn="sin">sin x, [0; 2π]</button><button class="chip" data-fn="tg">tg x, [−π; π]</button></div>
+<div class="ctrl"><label for="gOp">знак</label><select id="gOp"><option>&gt;</option><option>≥</option><option>&lt;</option><option>≤</option></select><label for="gC">число c</label><select id="gC"></select><button class="btn" id="gShow">Показать ответ</button></div>
+<div class="fig"><svg id="gTrig"></svg></div>
+<div class="out" id="gOut"></div>
+<h3>Попробуй сам</h3>
+<div id="try7"></div>
+</section>
+
+<!-- 8 -->
+<section class="sec" id="kontrolnaya" data-t="8. Контрольная">
+<h2>8. Контрольная: реши все задания</h2>
+<p>Это задания с твоего листка. Реши в тетради, введи ответ и нажми «Проверить». Если не получилось — открой подсказку или решение по шагам.</p>
+<div class="score"><span id="score">Верно решено: 0 из 18</span><button class="lnk" id="reset">Начать заново</button></div>
+<h3>1. Найдите значение выражения</h3><div id="k1"></div>
+<h3>2. Решите уравнение</h3><div id="k2"></div>
+<h3>3. Решите неравенство</h3><div id="k3"></div>
+<h3>4–5. Функции</h3><div id="k4"></div>
+<h3>6. С помощью графиков функции решить неравенство</h3><div id="k6"></div>
+</section>
+</main>
+<footer>Автор урока: Сусанна Лерниковна Ованнисян</footer>
+
+<script>
+{
+const F=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const PI=Math.PI;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- навигация ---------- */
+const secs=[...document.querySelectorAll('.sec')],nav=document.getElementById('nav'),redraw={};
+nav.innerHTML=secs.map(s=>`<button data-id="${s.id}">${s.dataset.t}</button>`).join('');
+secs.forEach((s,i)=>{if(i<secs.length-1){const b=document.createElement('button');b.className='btn nextb';b.textContent='Дальше: '+secs[i+1].dataset.t+' →';b.onclick=()=>go(secs[i+1].id,true);s.appendChild(b)}});
+function go(id,top){if(!secs.some(s=>s.id===id))id=secs[0].id;secs.forEach(s=>s.classList.toggle('on',s.id===id));nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);(redraw[id]||[]).forEach(f=>f());if(top)window.scrollTo(0,0)}
+nav.onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.id,true)};
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+/* ---------- график ---------- */
+function plot(el,c){
+ const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+ const pl=40,pr=14,pt=16,pb=30;
+ const X=x=>pl+(x-c.x0)/(c.x1-c.x0)*(W-pl-pr),Y=y=>pt+(c.y1-y)/(c.y1-c.y0)*(H-pt-pb);
+ let s=`<defs><clipPath id="${el.id}c"><rect x="${pl}" y="${pt}" width="${W-pl-pr}" height="${H-pt-pb}"/></clipPath></defs>`;
+ (c.shade||[]).forEach(([a,b])=>s+=`<rect x="${X(a)}" y="${pt}" width="${Math.max(0,X(b)-X(a))}" height="${H-pt-pb}" class="sh"/>`);
+ (c.xt||[]).forEach(([v,l])=>s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${pt}" y2="${H-pb}" class="gr"/><text x="${X(v)}" y="${H-pb+19}" class="tk" text-anchor="middle">${l}</text>`);
+ (c.yt||[]).forEach(([v,l])=>s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" class="gr"/><text x="${pl-6}" y="${Y(v)+4}" class="tk" text-anchor="end">${l}</text>`);
+ if(c.y0<0&&c.y1>0)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" class="ax"/>`;
+ if(c.x0<=0&&c.x1>=0)s+=`<line x1="${X(0)}" x2="${X(0)}" y1="${pt}" y2="${H-pb}" class="ax"/>`;
+ (c.asym||[]).forEach(a=>s+=`<line x1="${X(a)}" x2="${X(a)}" y1="${pt}" y2="${H-pb}" class="as"/>`);
+ (c.h||[]).forEach(h=>s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(h.y)}" y2="${Y(h.y)}" class="hl" style="stroke:${h.col||'var(--acc)'}"/>`+(h.l?`<text x="${W-pr-4}" y="${Y(h.y)-7}" text-anchor="end" class="hlt" style="fill:${h.col||'var(--acc)'}">${h.l}</text>`:''));
+ c.f.forEach(fn=>{let d='',pen=false,prev=0;const N=Math.round(Math.max(500,W*2));
+  for(let i=0;i<=N;i++){const x=c.x0+(c.x1-c.x0)*i/N,y=fn.f(x);
+   if(!isFinite(y)||Math.abs(y)>60){pen=false;continue}
+   if(pen&&Math.abs(y-prev)>(c.y1-c.y0)*1.5)pen=false;
+   d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true;prev=y}
+  s+=`<path d="${d}" class="cv" clip-path="url(#${el.id}c)" style="stroke:${fn.col||'var(--blue)'}"/>`});
+ (c.pts||[]).forEach(p=>s+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5.5" class="${p.open?'po':'pc'}"/>`+(p.l?`<text x="${X(p.x)}" y="${Y(p.y)+(p.below?22:-11)}" text-anchor="middle" class="pl">${p.l}</text>`:''));
+ el.innerHTML=s;
+}
+function watch(id,sec,fn){const el=document.getElementById(id);(redraw[sec]=redraw[sec]||[]).push(fn);const ro=new ResizeObserver(fn);ro.observe(el)}
+
+/* ---------- задания ---------- */
+function num(s){s=String(s).trim().replace(/\s+/g,'').replace(/,/g,'.').replace(/[−–]/g,'-');
+ const m=s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(m)return +m[1]/+m[2];
+ return /^-?\d+(\.\d+)?$/.test(s)?+s:NaN}
+let solved=new Set(store.get('lt-solved')||[]);
+function updScore(){const el=document.getElementById('score');if(el)el.textContent=`Верно решено: ${solved.size} из 18`+(solved.size===18?' — молодец, всё решено!':'')}
+function tasks(boxId,list,counted){
+ const box=document.getElementById(boxId);
+ list.forEach(t=>{
+  const d=document.createElement('div');d.className='task';
+  const inp=t.type==='num'
+   ?`<div class="row"><input inputmode="text" autocomplete="off" placeholder="Ответ" aria-label="Ответ"><button class="btn chk">Проверить</button></div><p class="fmt">Дробь можно писать так: −1/2 или −0,5</p>`
+   :`<div class="opts">${t.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  d.innerHTML=`<div class="q"><b>${t.n}</b> ${t.q}</div>${inp}<p class="msg" aria-live="polite"></p><div class="more"><button class="lnk hb">Подсказка</button><button class="lnk sb" hidden>Решение по шагам</button></div><div class="hintbox" hidden>${t.hint}</div><div class="solbox" hidden>${t.sol}</div>`;
+  box.appendChild(d);
+  const msg=d.querySelector('.msg'),sb=d.querySelector('.sb');
+  d.querySelector('.hb').onclick=()=>{const h=d.querySelector('.hintbox');h.hidden=!h.hidden};
+  sb.onclick=()=>{const h=d.querySelector('.solbox');h.hidden=!h.hidden};
+  const res=ok=>{sb.hidden=false;
+   if(ok){msg.className='msg ok';msg.textContent='Верно! Отлично.';d.classList.add('done');if(counted){solved.add(t.id);store.set('lt-solved',[...solved]);updScore()}}
+   else{msg.className='msg no';msg.textContent='Пока неверно. Посмотри подсказку и попробуй ещё раз, или открой решение по шагам.'}};
+  if(t.type==='num'){const i=d.querySelector('input');
+   const chk=()=>{const v=num(i.value);if(isNaN(v)){msg.className='msg no';msg.textContent='Запиши число, например −2, 25 или 1/2.';return}res(Math.abs(v-t.ans)<1e-6)};
+   d.querySelector('.chk').onclick=chk;i.onkeydown=e=>{if(e.key==='Enter')chk()}}
+  else d.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;d.querySelectorAll('.opt').forEach(o=>o.classList.remove('good','wrong'));const ok=+b.dataset.i===t.c;b.classList.add(ok?'good':'wrong');res(ok)};
+  if(counted&&solved.has(t.id)){d.classList.add('done');msg.className='msg ok';msg.textContent='Уже решено верно.';sb.hidden=false}
+ })}
+
+/* ---------- 1. машина логарифмов ---------- */
+const bases=[2,3,4,5,10,0.5],exps=[-3,-2,-1,0,0.5,1,2,3];
+const fmtN=v=>String(v).replace('.',',');
+const fmtE=c=>c===0.5?'1/2':(c<0?'−'+(-c):String(c));
+function showB(a,c){if(c===0.5)return '√'+fmtN(a);const v=a**c;if(v>=1&&Math.abs(v-Math.round(v))<1e-9)return String(Math.round(v));const r=1/v;if(Math.abs(r-Math.round(r))<1e-9)return '1/'+Math.round(r);return fmtN(+v.toFixed(4))}
+let mA=2;
+function machine(){document.getElementById('mBase').innerHTML='<label>основание a:</label>'+bases.map(a=>`<button class="chip${a===mA?' on':''}" data-a="${a}">${fmtN(a)}</button>`).join('');
+ document.getElementById('mNums').innerHTML='<label>число b:</label>'+exps.map(c=>`<button class="chip" data-c="${c}">${showB(mA,c)}</button>`).join('')}
+document.getElementById('mBase').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;mA=+b.dataset.a;machine();document.getElementById('mOut').textContent='Нажми на число.'};
+document.getElementById('mNums').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=+b.dataset.c,bb=showB(mA,c);
+ document.getElementById('mOut').innerHTML=`log<sub>${fmtN(mA)}</sub> ${bb} = ?<br>Думаем: ${fmtN(mA)}<sup>?</sup> = ${bb}.<br>Так как ${fmtN(mA)}<sup>${fmtE(c)}</sup> = ${bb}, ответ: <b>${fmtE(c)}</b>`};
+machine();
+
+tasks('try1',[
+ {n:'а)',q:'log<sub>2</sub> 32',type:'num',ans:5,hint:'2 в какой степени равно 32? Умножай 2 на 2, пока не получится 32.',sol:'<ol><li>2·2·2·2·2 = 32, то есть 2<sup>5</sup> = 32.</li><li>Ответ: 5.</li></ol>'},
+ {n:'б)',q:'log<sub>3</sub> '+F(1,27),type:'num',ans:-3,hint:'Дробь 1/27 — это 3 в отрицательной степени.',sol:'<ol><li>27 = 3<sup>3</sup>, значит 1/27 = 3<sup>−3</sup>.</li><li>Ответ: −3.</li></ol>'},
+ {n:'в)',q:'log<sub>5</sub> √5',type:'num',ans:0.5,hint:'√5 = 5<sup>1/2</sup>.',sol:'<ol><li>√5 = 5<sup>1/2</sup>.</li><li>Ответ: 1/2 (или 0,5).</li></ol>'},
+ {n:'г)',q:'log<sub>0,5</sub> 16',type:'num',ans:-4,hint:'0,5 = 2<sup>−1</sup>, а 16 = 2<sup>4</sup>.',sol:'<ol><li>(2<sup>−1</sup>)<sup>c</sup> = 2<sup>4</sup> → −c = 4.</li><li>Ответ: −4.</li></ol>'}
+],false);
+
+/* ---------- 2 ---------- */
+tasks('try2',[
+ {n:'а)',q:'log<sub>6</sub> 2 + log<sub>6</sub> 3',type:'num',ans:1,hint:'Формула ①: сумма логарифмов = логарифм произведения.',sol:'<ol><li>log<sub>6</sub>(2·3) = log<sub>6</sub> 6.</li><li>Ответ: 1.</li></ol>'},
+ {n:'б)',q:'log<sub>2</sub> 40 − log<sub>2</sub> 5',type:'num',ans:3,hint:'Формула ②: разность = логарифм частного.',sol:'<ol><li>log<sub>2</sub>(40 : 5) = log<sub>2</sub> 8.</li><li>2<sup>3</sup> = 8. Ответ: 3.</li></ol>'},
+ {n:'в)',q:'log<sub>49</sub> 7 − 3·log<sub>2</sub> ∛2',type:'num',ans:-0.5,hint:'49 = 7², а ∛2 = 2<sup>1/3</sup>.',sol:'<ol><li>log<sub>49</sub> 7 = ½ (так как 49<sup>1/2</sup> = 7).</li><li>log<sub>2</sub> ∛2 = ⅓, значит 3·⅓ = 1.</li><li>½ − 1 = −½. Ответ: −1/2.</li></ol>'},
+ {n:'г)',q:'25<sup>log<sub>5</sub> 3</sup>',type:'num',ans:9,hint:'25 = 5<sup>2</sup>. Используй формулу ⑤.',sol:'<ol><li>25<sup>log<sub>5</sub>3</sup> = (5<sup>log<sub>5</sub>3</sup>)<sup>2</sup>.</li><li>5<sup>log<sub>5</sub>3</sup> = 3, значит 3<sup>2</sup> = 9.</li></ol>'},
+ {n:'д)',q:'4<sup>1 + log<sub>2</sub> 3</sup>',type:'num',ans:36,hint:'Сначала разбей: 4<sup>1</sup>·4<sup>log<sub>2</sub>3</sup>. Потом 4 = 2<sup>2</sup>.',sol:'<ol><li>4<sup>1+log<sub>2</sub>3</sup> = 4 · 4<sup>log<sub>2</sub>3</sup>.</li><li>4<sup>log<sub>2</sub>3</sup> = (2<sup>log<sub>2</sub>3</sup>)<sup>2</sup> = 3<sup>2</sup> = 9.</li><li>4 · 9 = 36.</li></ol>'}
+],false);
+
+/* ---------- 3 ---------- */
+tasks('try3',[
+ {n:'а)',q:'log<sub>3</sub> x = 4',type:'num',ans:81,hint:'x = 3<sup>4</sup>.',sol:'<ol><li>По определению x = 3<sup>4</sup> = 81.</li></ol>'},
+ {n:'б)',q:'log<sub>√2</sub> x = 4',type:'num',ans:4,hint:'x = (√2)<sup>4</sup>, а √2 = 2<sup>1/2</sup>.',sol:'<ol><li>x = (2<sup>1/2</sup>)<sup>4</sup> = 2<sup>2</sup> = 4.</li></ol>'},
+ {n:'в)',q:'2 lg x = lg(3x + 4)',type:'num',ans:4,hint:'2 lg x = lg x². Получится квадратное уравнение. Не забудь ОДЗ: x > 0.',sol:'<ol><li>ОДЗ: x &gt; 0.</li><li>x<sup>2</sup> = 3x + 4 → x<sup>2</sup> − 3x − 4 = 0 → x = 4 или x = −1.</li><li>−1 не подходит. Ответ: 4.</li></ol>'},
+ {n:'г)',q:'lg x + lg(x − 3) = 1',type:'num',ans:5,hint:'Сумма логарифмов → lg(x(x−3)). А 1 = lg 10.',sol:'<ol><li>ОДЗ: x &gt; 3.</li><li>x(x − 3) = 10 → x<sup>2</sup> − 3x − 10 = 0 → x = 5 или x = −2.</li><li>−2 не подходит. Ответ: 5.</li></ol>'}
+],false);
+
+/* ---------- 4: график логарифма ---------- */
+const lb=[[0.25,'1/4'],[0.5,'1/2'],[0.6,'0,6'],[2,'2'],[3,'3'],[4,'4']];let lA=2;
+document.getElementById('lgBase').innerHTML='<label>основание a:</label>'+lb.map(([v,l])=>`<button class="chip${v===2?' on':''}" data-v="${v}">${l}</button>`).join('');
+function drawLog(){const L=lb.find(x=>x[0]===lA)[1];
+ plot(document.getElementById('gLog'),{x0:0,x1:10,y0:-3,y1:3,xt:[[1,'1'],[2,'2'],[4,'4'],[6,'6'],[8,'8']],yt:[[-2,'−2'],[-1,'−1'],[1,'1'],[2,'2']],f:[{f:x=>Math.log(x)/Math.log(lA)}],pts:[{x:1,y:0,l:'(1; 0)',below:lA>1}]});
+ document.getElementById('lgOut').innerHTML=lA>1?`a = ${L} &gt; 1: график <b>идёт вверх</b> (функция возрастает). Больше x → больше логарифм. Знак неравенства <b>сохраняем</b>.`:`a = ${L} &lt; 1: график <b>идёт вниз</b> (функция убывает). Больше x → меньше логарифм. Поэтому знак неравенства <b>меняем</b>.`}
+document.getElementById('lgBase').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;lA=+b.dataset.v;document.querySelectorAll('#lgBase .chip').forEach(c=>c.classList.toggle('on',c===b));drawLog()};
+watch('gLog','neravenstva',drawLog);
+
+tasks('try4',[
+ {n:'а)',q:'log<sub>2</sub>(x − 1) &gt; 3',type:'ch',opts:['(9; +∞)','(1; 9)','(4; +∞)','(−∞; 9)'],c:0,hint:'3 = log<sub>2</sub> 8. Основание 2 > 1 — знак сохраняем.',sol:'<ol><li>ОДЗ: x &gt; 1.</li><li>x − 1 &gt; 8 → x &gt; 9.</li><li>Ответ: (9; +∞).</li></ol>'},
+ {n:'б)',q:'log<sub>1/3</sub> x &gt; −2',type:'ch',opts:['(9; +∞)','(0; 9)','(−∞; 9)','(0; 1/9)'],c:1,hint:'−2 = log<sub>1/3</sub> 9, потому что (1/3)<sup>−2</sup> = 9. Основание меньше 1!',sol:'<ol><li>ОДЗ: x &gt; 0.</li><li>Основание ⅓ &lt; 1 → знак меняем: x &lt; 9.</li><li>Вместе с ОДЗ: (0; 9).</li></ol>'},
+ {n:'в)',q:'log<sub>0,2</sub>(2x + 1) &lt; log<sub>0,2</sub>(x + 4)',type:'ch',opts:['(−1/2; 3)','(−∞; 3)','(3; +∞)','(−4; 3)'],c:2,hint:'0,2 < 1 — знак меняем. Не забудь ОДЗ.',sol:'<ol><li>ОДЗ: 2x + 1 &gt; 0 → x &gt; −½; x + 4 &gt; 0 → x &gt; −4. Вместе: x &gt; −½.</li><li>Знак меняем: 2x + 1 &gt; x + 4 → x &gt; 3.</li><li>Ответ: (3; +∞).</li></ol>'}
+],false);
+
+/* ---------- 5: y = A cos x + B ---------- */
+const xtPi=[[-2*PI,'−2π'],[-PI,'−π'],[0,'0'],[PI,'π'],[2*PI,'2π']];
+function drawCos(){const A=+document.getElementById('sA').value,B=+document.getElementById('sB').value;
+ document.getElementById('vA').textContent=A;document.getElementById('vB').textContent=B;
+ const bs=B===0?'':(B>0?' + '+B:' − '+(-B));
+ plot(document.getElementById('gCos'),{x0:-2*PI,x1:2*PI,y0:-9,y1:8,xt:xtPi,yt:[[-8,'−8'],[-4,'−4'],[4,'4']],f:[{f:x=>A*Math.cos(x)+B}],h:[{y:A+B,l:'наибольшее '+(A+B),col:'var(--ok)'},{y:B-A,l:'наименьшее '+(B-A),col:'var(--bad)'}]});
+ const m=B-A,M=A+B,s=v=>v<0?'−'+(-v):v;
+ document.getElementById('cosOut').innerHTML=`y = ${A}cos x${bs}<br>−1 ≤ cos x ≤ 1 → −${A} ≤ ${A}cos x ≤ ${A} → ${s(m)} ≤ y ≤ ${s(M)}<br>D = ℝ, &nbsp;<b>E = [${s(m)}; ${s(M)}]</b>`}
+['sA','sB'].forEach(id=>document.getElementById(id).oninput=drawCos);
+watch('gCos','znacheniya',drawCos);
+
+tasks('try5',[
+ {n:'а)',q:'y = 4 sin x − 1. Наименьшее значение функции = ?',type:'num',ans:-5,hint:'Начни с −1 ≤ sin x ≤ 1, умножь на 4, вычти 1.',sol:'<ol><li>−4 ≤ 4sin x ≤ 4.</li><li>−5 ≤ 4sin x − 1 ≤ 3.</li><li>Наименьшее: −5.</li></ol>'},
+ {n:'б)',q:'y = 4 sin x − 1. Наибольшее значение функции = ?',type:'num',ans:3,hint:'Смотри предыдущее задание: правый край.',sol:'<ol><li>−5 ≤ y ≤ 3.</li><li>Наибольшее: 3.</li></ol>'},
+ {n:'в)',q:'y = 2 − 3cos x. Множество значений E(y):',type:'ch',opts:['[−1; 5]','[−3; 3]','[−5; 1]','[2; 5]'],c:0,hint:'Умножаешь на −3 — края меняются местами.',sol:'<ol><li>−1 ≤ cos x ≤ 1.</li><li>×(−3): −3 ≤ −3cos x ≤ 3.</li><li>+2: −1 ≤ y ≤ 5. Ответ: [−1; 5].</li></ol>'}
+],false);
+
+/* ---------- 6 ---------- */
+const eo=['чётная','нечётная','ни чётная, ни нечётная'];
+tasks('try6',[
+ {n:'а)',q:'y = x · sin x',type:'ch',opts:eo,c:0,hint:'Подставь −x: (−x)·sin(−x) = ?',sol:'<ol><li>f(−x) = (−x)·(−sin x) = x·sin x = f(x).</li><li>Чётная.</li></ol>'},
+ {n:'б)',q:'y = 2sin x − x',type:'ch',opts:eo,c:1,hint:'sin(−x) = −sin x.',sol:'<ol><li>f(−x) = −2sin x + x = −(2sin x − x) = −f(x).</li><li>Нечётная.</li></ol>'},
+ {n:'в)',q:'y = cos x + sin x',type:'ch',opts:eo,c:2,hint:'Получится cos x − sin x. Это f(x) или −f(x)?',sol:'<ol><li>f(−x) = cos x − sin x.</li><li>Не равно ни f(x), ни −f(x). Ни чётная, ни нечётная.</li></ol>'}
+],false);
+
+/* ---------- 7: графический помощник ---------- */
+function fp(x){if(Math.abs(x)<1e-7)return '0';const k=Math.round(x/PI*12);if(Math.abs(x-k*PI/12)>1e-5)return x.toFixed(2).replace('.',',');
+ const g=(a,b)=>b?g(b,a%b):a,d=g(Math.abs(k),12),n=k/d,m=12/d;return (n<0?'−':'')+(Math.abs(n)===1?'':Math.abs(n))+'π'+(m===1?'':'/'+m)}
+const CV={sin:[[-Math.sqrt(3)/2,'−√3/2'],[-Math.SQRT2/2,'−√2/2'],[-0.5,'−1/2'],[0,'0'],[0.5,'1/2'],[Math.SQRT2/2,'√2/2'],[Math.sqrt(3)/2,'√3/2']],
+ tg:[[-Math.sqrt(3),'−√3'],[-1,'−1'],[-Math.sqrt(3)/3,'−√3/3'],[0,'0'],[Math.sqrt(3)/3,'√3/3'],[1,'1'],[Math.sqrt(3),'√3']]};
+let gF='sin',shown=false;
+const gC=document.getElementById('gC'),gOp=document.getElementById('gOp');
+function fillC(def){gC.innerHTML=CV[gF].map(([v,l],i)=>`<option value="${i}">${l}</option>`).join('');gC.value=def}
+function solve(f,c,op,L,R,asym){
+ const e=1e-9,incl=op==='≥'||op==='≤',ok=x=>{const v=f(x)-c;return op==='>'?v>e:op==='≥'?v>-e:op==='<'?v<-e:v<e};
+ const edge=(a,b)=>{const oa=ok(a);for(let j=0;j<60;j++){const m=(a+b)/2;if(ok(m)===oa)a=m;else b=m}return (a+b)/2};
+ const cuts=[L,...asym,R],runs=[];
+ for(let i=0;i<cuts.length-1;i++){const a=cuts[i],b=cuts[i+1],aO=asym.includes(a),bO=asym.includes(b),N=2400;
+  const xs=k=>{let x=a+(b-a)*k/N;if(k===0&&aO)x+=1e-9;if(k===N&&bO)x-=1e-9;return x};
+  let prev=ok(xs(0)),st=a,sb=aO?'(':'[';
+  for(let k=1;k<=N;k++){const x=xs(k),o=ok(x);
+   if(o&&!prev){st=edge(xs(k-1),x);sb=incl?'[':'('}
+   if(!o&&prev){const en=edge(xs(k-1),x);if(en-st>1e-6)runs.push([st,en,sb,incl?']':')'])}
+   prev=o}
+  if(prev&&b-st>1e-6)runs.push([st,b,sb,bO?')':']'])}
+ return runs}
+function drawTrig(){
+ const [c,cl]=CV[gF][+gC.value],op=gOp.value,isS=gF==='sin';
+ const f=isS?Math.sin:Math.tan,L=isS?0:-PI,R=isS?2*PI:PI,asym=isS?[]:[-PI/2,PI/2];
+ const runs=solve(f,c,op,L,R,asym),pts=[];
+ runs.forEach(r=>[[r[0],r[2]],[r[1],r[3]]].forEach(([x,b])=>{if(asym.some(a=>Math.abs(a-x)<1e-6))return;const y=f(x);pts.push({x,y,open:b==='('||b===')',l:Math.abs(y-c)<1e-5?fp(x):''})}));
+ plot(document.getElementById('gTrig'),isS
+  ?{x0:-0.15,x1:2*PI+0.15,y0:-1.5,y1:1.5,xt:[[0,'0'],[PI/2,'π/2'],[PI,'π'],[3*PI/2,'3π/2'],[2*PI,'2π']],yt:[[-1,'−1'],[1,'1']],f:[{f:Math.sin}],h:[{y:c}],shade:runs,pts}
+  :{x0:-PI-0.15,x1:PI+0.15,y0:-4,y1:4,xt:[[-PI,'−π'],[-PI/2,'−π/2'],[0,'0'],[PI/2,'π/2'],[PI,'π']],yt:[[-2,'−2'],[2,'2']],f:[{f:Math.tan}],asym,h:[{y:c}],shade:runs,pts});
+ const task=`${isS?'sin':'tg'} x ${op} ${cl} на ${isS?'[0; 2π]':'[−π; π]'}`;
+ const ans=runs.length?runs.map(r=>`${r[2]}${fp(r[0])}; ${fp(r[1])}${r[3]}`).join(' ∪ '):'решений нет (∅)';
+ document.getElementById('gOut').innerHTML=`<b>${task}</b><br>`+(shown?'Ответ: <b>'+ans+'</b>':'Посмотри на закрашенные полосы и запиши ответ в тетрадь.')}
+document.querySelectorAll('[data-fn]').forEach(b=>b.onclick=()=>{gF=b.dataset.fn;document.querySelectorAll('[data-fn]').forEach(x=>x.classList.toggle('on',x===b));fillC(gF==='sin'?4:5);shown=false;drawTrig()});
+gC.onchange=gOp.onchange=()=>{shown=false;drawTrig()};
+document.getElementById('gShow').onclick=()=>{shown=true;drawTrig()};
+fillC(4);watch('gTrig','grafiki',drawTrig);
+
+tasks('try7',[
+ {n:'а)',q:'sin x ≤ −√2/2 на [0; 2π]',type:'ch',opts:['(5π/4; 7π/4)','[5π/4; 7π/4]','[π/4; 3π/4]','[3π/4; 5π/4]'],c:1,hint:'sin(π/4) = √2/2. Минус — значит III и IV четверти: π + π/4 и 2π − π/4. Знак ≤ — скобки квадратные.',sol:'<ol><li>sin x = −√2/2 при x = 5π/4 и x = 7π/4.</li><li>Между ними график ниже прямой.</li><li>Знак ≤ → [5π/4; 7π/4].</li></ol>'},
+ {n:'б)',q:'tg x &lt; 1 на (−π/2; π/2)',type:'ch',opts:['(−π/2; π/4)','(π/4; π/2)','(−π/2; π/4]','(−π/4; π/4)'],c:0,hint:'tg x = 1 при x = π/4. Тангенс растёт: левее π/4 он меньше 1.',sol:'<ol><li>tg(π/4) = 1, тангенс возрастает.</li><li>tg x &lt; 1 левее π/4, до асимптоты −π/2.</li><li>Ответ: (−π/2; π/4).</li></ol>'}
+],false);
+
+/* ---------- 8: контрольная ---------- */
+tasks('k1',[
+ {id:'1a',n:'а)',q:'log<sub>0,5</sub>(log<sub>3</sub> 81)',type:'num',ans:-2,hint:'Сначала внутренний логарифм: 3 в какой степени = 81? Потом 0,5 = 2<sup>−1</sup>.',sol:'<ol><li>log<sub>3</sub> 81 = 4, так как 3<sup>4</sup> = 81.</li><li>log<sub>0,5</sub> 4: (2<sup>−1</sup>)<sup>c</sup> = 2<sup>2</sup> → −c = 2 → c = −2.</li><li>Ответ: −2.</li></ol>'},
+ {id:'1b',n:'б)',q:'log<sub>4</sub> sin '+F('π',6),type:'num',ans:-0.5,hint:'sin(π/6) = 1/2. Потом: 4 в какой степени = 1/2? Помни, что 4 = 2².',sol:'<ol><li>sin(π/6) = ½.</li><li>4<sup>c</sup> = ½ → 2<sup>2c</sup> = 2<sup>−1</sup> → 2c = −1 → c = −½.</li><li>Ответ: −1/2.</li></ol>'},
+ {id:'1v',n:'в)',q:'log<sub>121</sub> 11 − 6 log<sub>7</sub> ∛7 + log<sub>5</sub> '+F(1,25),type:'num',ans:-3.5,hint:'Считай каждую часть отдельно: 121 = 11², ∛7 = 7<sup>1/3</sup>, 1/25 = 5<sup>−2</sup>.',sol:'<ol><li>log<sub>121</sub> 11 = ½, так как 121<sup>1/2</sup> = 11.</li><li>6·log<sub>7</sub> ∛7 = 6·⅓ = 2.</li><li>log<sub>5</sub> (1/25) = −2.</li><li>½ − 2 + (−2) = −3,5. Ответ: −3,5 (или −7/2).</li></ol>'},
+ {id:'1g',n:'г)',q:'49<sup>1 + log<sub>7</sub> 2</sup>',type:'num',ans:196,hint:'Разбей степень: 49<sup>1</sup>·49<sup>log<sub>7</sub>2</sup>. 49 = 7².',sol:'<ol><li>49<sup>1+log<sub>7</sub>2</sup> = 49 · 49<sup>log<sub>7</sub>2</sup>.</li><li>49<sup>log<sub>7</sub>2</sup> = (7<sup>log<sub>7</sub>2</sup>)<sup>2</sup> = 2<sup>2</sup> = 4.</li><li>49 · 4 = 196.</li></ol>'},
+ {id:'1d',n:'д)',q:'log<sub>13</sub> 26 − log<sub>13</sub> 2',type:'num',ans:1,hint:'Формула ②: разность логарифмов = логарифм частного.',sol:'<ol><li>log<sub>13</sub>(26 : 2) = log<sub>13</sub> 13 = 1.</li></ol>'}
+],true);
+tasks('k2',[
+ {id:'2a',n:'а)',q:'log<sub>∜5</sub> x = 8 &nbsp;<span class="fmt">(основание — корень четвёртой степени из 5)</span>',type:'num',ans:25,hint:'x = (∜5)<sup>8</sup>, а ∜5 = 5<sup>1/4</sup>.',sol:'<ol><li>По определению x = (∜5)<sup>8</sup>.</li><li>(5<sup>1/4</sup>)<sup>8</sup> = 5<sup>8/4</sup> = 5<sup>2</sup> = 25.</li><li>Ответ: 25.</li></ol>'},
+ {id:'2b',n:'б)',q:'2 lg(−x) = lg(2x + 24)',type:'num',ans:-4,hint:'ОДЗ: −x > 0 и 2x + 24 > 0. Потом 2 lg(−x) = lg x².',sol:'<ol><li>ОДЗ: −x &gt; 0 → x &lt; 0; 2x + 24 &gt; 0 → x &gt; −12. Значит −12 &lt; x &lt; 0.</li><li>2 lg(−x) = lg(−x)<sup>2</sup> = lg x<sup>2</sup>. Получаем x<sup>2</sup> = 2x + 24.</li><li>x<sup>2</sup> − 2x − 24 = 0, D = 4 + 96 = 100, x = (2 ± 10)/2 → x = 6 или x = −4.</li><li>6 не подходит (x &lt; 0). Ответ: −4.</li></ol>'},
+ {id:'2v',n:'в)',q:'lg(2x − 3)<sup>2</sup> − 2 lg(3x − 2) = 2',type:'num',ans:23/32,hint:'Сделай как в примере 3 из темы «Уравнения»: 2 lg(3x−2) = lg(3x−2)², потом формула ②, а 2 = lg 100. ОДЗ: 3x − 2 > 0.',sol:'<ol><li>ОДЗ: 3x − 2 &gt; 0 → x &gt; ⅔; и 2x − 3 ≠ 0.</li><li>lg(2x−3)<sup>2</sup> − lg(3x−2)<sup>2</sup> = lg 100 → ('+F('2x−3','3x−2')+')<sup>2</sup> = 100.</li><li>'+F('2x−3','3x−2')+' = 10 или '+F('2x−3','3x−2')+' = −10.</li><li>2x − 3 = 30x − 20 → 28x = 17 → x = 17/28 ≈ 0,61 &lt; ⅔ ≈ 0,67 — <b>не подходит</b>.</li><li>2x − 3 = −30x + 20 → 32x = 23 → x = 23/32 ≈ 0,72 &gt; ⅔ — подходит.</li><li>Ответ: 23/32.</li></ol><p class="fmt">Если сразу написать lg(2x−3)² = 2lg(2x−3), корень потеряется: при x = 23/32 число 2x − 3 отрицательное.</p>'}
+],true);
+tasks('k3',[
+ {id:'3a',n:'а)',q:'log<sub>4</sub>(x + 6) &gt; 3',type:'ch',opts:['(−6; 58)','(58; +∞)','(6; +∞)','(70; +∞)'],c:1,hint:'3 = log<sub>4</sub> 64. Основание 4 > 1 — знак сохраняем.',sol:'<ol><li>ОДЗ: x &gt; −6.</li><li>x + 6 &gt; 64 → x &gt; 58.</li><li>Ответ: (58; +∞).</li></ol>'},
+ {id:'3b',n:'б)',q:'log<sub>0,6</sub>(7x + 8) &lt; log<sub>0,6</sub>(2 − 5x)',type:'ch',opts:['(−∞; −1/2)','(−8/7; −1/2)','(−1/2; 2/5)','(−1/2; +∞)'],c:2,hint:'0,6 < 1 — знак меняем. ОДЗ: оба выражения больше 0.',sol:'<ol><li>ОДЗ: 7x + 8 &gt; 0 → x &gt; −8/7; 2 − 5x &gt; 0 → x &lt; 2/5.</li><li>Основание 0,6 &lt; 1 → знак меняем: 7x + 8 &gt; 2 − 5x → 12x &gt; −6 → x &gt; −½.</li><li>Вместе с ОДЗ: −½ &lt; x &lt; 2/5. Ответ: (−1/2; 2/5).</li></ol>'},
+ {id:'3v',n:'в)',q:'log<sub>1/4</sub> '+F('35 − x','x')+' ≤ −'+F(1,2),type:'ch',opts:['(0; 35)','[35/3; 35)','(0; 35/3]','(−∞; 0) ∪ [35/3; +∞)'],c:2,hint:'−½ = log<sub>1/4</sub> 2, потому что (1/4)<sup>−1/2</sup> = 4<sup>1/2</sup> = 2. Основание меньше 1. Потом метод интервалов, как в примере 3.',sol:'<ol><li>−½ = log<sub>1/4</sub> 2.</li><li>¼ &lt; 1 → знак меняем: '+F('35 − x','x')+' ≥ 2 (тогда и ОДЗ выполнено).</li><li>'+F('35 − x − 2x','x')+' ≥ 0 → '+F('35 − 3x','x')+' ≥ 0.</li><li>Нули: x = 35/3 (закрашена), x = 0 (выколота). Знаки: «−», «+», «−».</li><li>Ответ: (0; 35/3].</li></ol>'}
+],true);
+tasks('k4',[
+ {id:'4',n:'4.',q:'Найти область определения и множество значений функции y = 3cos x − 2.',type:'ch',opts:['D = [−1; 1], E = [−5; 1]','D = ℝ, E = [−3; 3]','D = ℝ, E = [−5; 1]','D = ℝ, E = [−1; 5]'],c:2,hint:'cos x определён для всех x. Начни с −1 ≤ cos x ≤ 1.',sol:'<ol><li>cos x есть при любом x → D = ℝ.</li><li>−1 ≤ cos x ≤ 1 → −3 ≤ 3cos x ≤ 3 → −5 ≤ 3cos x − 2 ≤ 1.</li><li>E = [−5; 1].</li></ol>'},
+ {id:'5',n:'5.',q:'Выяснить, является ли функция y = 3sin<sup>2</sup>x + cos 2x чётной или нечётной.',type:'ch',opts:eo,c:0,hint:'sin²(−x) = (−sin x)² = sin² x, а cos(−2x) = cos 2x.',sol:'<ol><li>D = ℝ — симметрична.</li><li>f(−x) = 3sin<sup>2</sup>(−x) + cos(−2x) = 3(−sin x)<sup>2</sup> + cos 2x = 3sin<sup>2</sup>x + cos 2x = f(x).</li><li>Функция чётная.</li></ol>'}
+],true);
+tasks('k6',[
+ {id:'6a',n:'1)',q:'sin x &lt; −'+F(1,2)+' на промежутке [0; 2π]',type:'ch',opts:['(π/6; 5π/6)','[7π/6; 11π/6]','(7π/6; 11π/6)','(0; 7π/6) ∪ (11π/6; 2π)'],c:2,hint:'sin x = −½ при x = π + π/6 и x = 2π − π/6. Можно проверить себя в «Графическом помощнике» (тема 7).',sol:'<ol><li>sin x = −½ при x = 7π/6 и x = 11π/6.</li><li>Между этими точками график ниже прямой y = −½.</li><li>Знак строгий → круглые скобки. Ответ: (7π/6; 11π/6).</li></ol>'},
+ {id:'6b',n:'2)',q:'tg x ≥ √3 на [−π; π]',type:'ch',opts:['[π/3; π/2)','[π/3; π/2]','[−2π/3; π/3]','[−2π/3; −π/2) ∪ [π/3; π/2)'],c:3,hint:'tg(π/3) = √3, период π. Не забудь вторую ветвь тангенса и асимптоты ±π/2.',sol:'<ol><li>tg x = √3 при x = π/3 и x = π/3 − π = −2π/3.</li><li>На каждой ветви тангенс растёт → решения правее этих точек, до асимптоты.</li><li>Асимптоты x = −π/2 и x = π/2 — скобка круглая. На (π/2; π] tg x ≤ 0 — решений нет.</li><li>Ответ: [−2π/3; −π/2) ∪ [π/3; π/2).</li></ol>'}
+],true);
+updScore();
+document.getElementById('reset').onclick=()=>{solved=new Set();store.set('lt-solved',[]);document.getElementById('kontrolnaya').querySelectorAll('.task').forEach(d=>{d.classList.remove('done');d.querySelector('.msg').textContent='';d.querySelectorAll('.opt').forEach(o=>o.classList.remove('good','wrong'));const i=d.querySelector('input');if(i)i.value='';d.querySelector('.solbox').hidden=true;d.querySelector('.hintbox').hidden=true;d.querySelector('.sb').hidden=true});updScore()};
+
+go(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
