@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>№ 322: треугольник ACD</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Noto+Sans+Armenian:wght@400&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: тёплый учитель рядом с ребёнком — «давай вместе», коротко, ясно.
+IDEA: тетрадь в клетку: каждое задание — отдельная страница тетради.
+PICTURE: живой чертёж ACD на клетках, который складывается по AK; полоска кассеты.
+COLOUR and TYPE: светло-голубой фон, лавандовые поля, тёмно-синий текст, коралловый акцент; Nunito.
+LAYOUT: меню сверху, открывается одно задание; на телефоне всё в одну колонку.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#eef5ff,#141a2b);--paper:light-dark(#ffffff,#1d2540);--lav:light-dark(#ece7ff,#2a2550);
+--ink:light-dark(#1b2440,#eef1ff);--mute:light-dark(#4f5a7a,#b8c0dd);--line:light-dark(#c9dbf5,#33406a);
+--acc:light-dark(#e2557a,#ff8fae);--blue:light-dark(#2f6fd6,#8ab4ff);--ok:light-dark(#1f8a5a,#6fe0a8);--bad:light-dark(#c2410c,#ffab7a);
+--hy:light-dark(#6f8f7a,#9fc4ac)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,"PT Sans",Arial,sans-serif;overflow-x:clip}
+header{padding:22px max(5vw,16px) 10px}
+h1{font-size:clamp(26px,4.6vw,40px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.author{color:var(--mute);font-size:15px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px max(5vw,16px);display:flex;gap:8px;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav button{flex:none;font:700 15px Nunito,sans-serif;padding:10px 14px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+nav button[aria-current=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+main{max-width:980px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+section{display:none}section.on{display:block}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px clamp(14px,3vw,26px);margin:0 0 16px}
+.task{background:var(--lav);border-radius:14px;padding:14px 16px;font-weight:600}
+h2{font-size:26px;margin:4px 0 10px;line-height:1.15}h3{font-size:19px;margin:6px 0 8px}
+.hy{margin-top:6px}.hy summary{cursor:pointer;color:var(--hy);font-size:14px;list-style:none;display:inline-block;padding:4px 0}
+.hy summary::before{content:"▸ ";}.hy[open] summary::before{content:"▾ "}
+.hy p{margin:4px 0 0;font:400 14px/1.5 "Noto Sans Armenian",sans-serif;color:var(--hy)}
+.say{color:var(--mute);font-size:14px;font-weight:400}
+.step{border-left:4px solid var(--blue);padding:6px 0 6px 14px;margin:14px 0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+input{font:700 18px Nunito,sans-serif;width:110px;padding:8px 10px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{font:700 16px Nunito,sans-serif;padding:10px 16px;min-height:44px;border-radius:12px;border:0;background:var(--blue);color:#fff;cursor:pointer}
+.btn.soft{background:var(--lav);color:var(--ink)}
+.msg{font-weight:700;min-height:1.4em}.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}
+.hidden{display:none}
+pre.col{font:600 20px/1.35 "Courier New",monospace;background:var(--bg);border-radius:12px;padding:10px 16px;display:inline-block;margin:6px 0}
+.ord{color:var(--acc);font-size:13px;vertical-align:super;font-weight:800}
+.bar{display:flex;height:46px;border-radius:12px;overflow:hidden;border:2px solid var(--ink);margin:10px 0 4px}
+.bar div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;white-space:nowrap;transition:width .8s}
+.legend{font-size:14px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fig svg{width:100%;max-width:330px;display:block;margin:0 auto}
+.fold{transition:transform 1.4s ease;transform-box:view-box;transform-origin:0 190px}
+.fold.on{transform:scaleY(-1)}
+@media (prefers-reduced-motion:reduce){.fold,.bar div{transition:none}}
+.unit{font-size:14px;color:var(--mute);font-weight:400}
+table{border-collapse:collapse;font-size:15px}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.big{font-size:22px;font-weight:800}
+.nb{background:#fff;color:#1b2440;border-radius:12px;padding:14px 16px 14px 40px;font:600 18px/2 "Nunito",sans-serif;
+background-image:linear-gradient(90deg,transparent 28px,#e98b9b 28px,#e98b9b 30px,transparent 30px),linear-gradient(#cfe0f7 1px,transparent 1px),linear-gradient(90deg,#cfe0f7 1px,transparent 1px);
+background-size:100% 100%,18px 18px,18px 18px}
+.nb .l{padding:2px 0}.rd{display:block;font:400 13px/1.4 Nunito,sans-serif;color:#6b7593}
+</style>
+</head>
+<body>
+<header>
+<h1>№ 322. Площадь и периметр треугольника ACD. Ось симметрии</h1>
+<div class="author">Автор: Сусанна Лерниковна Ованнисян · математика, с. 67</div>
+</header>
+<nav id="menu">
+<button data-s="s0">Условие</button>
+<button data-s="s1">Слова</button>
+<button data-s="s2">Измеряем</button>
+<button data-s="s3">Площадь</button>
+<button data-s="s4">Периметр</button>
+<button data-s="s5">Ось симметрии</button>
+<button data-s="s6">Запись в тетради</button>
+</nav>
+<main>
+
+<section id="s0"><div class="card">
+<h2>Читаем условие</h2>
+<div class="task">322. 1) Найди площадь и периметр треугольника ACD.<br>2) Будет ли отрезок AK его осью симметрии?</div>
+<details class="hy"><summary>перевод</summary><p>322. 1) Գտի՛ր ACD եռանկյան մակերեսը և պարագիծը։ 2) Արդյո՞ք AK հատվածը նրա համաչափության առանցքն է։</p></details>
+<div class="grid2" style="margin-top:14px">
+<div class="fig" id="figA"></div>
+<div>
+<p>Посмотри на чертёж. Там есть большой <b>прямоугольник BCDM</b>. Внутри него нарисован <b>треугольник ACD</b> — он закрашен розовым.</p>
+<p>У треугольника три вершины: <b>A</b>, <b>C</b> и <b>D</b>.<br>Три стороны: <b>AC</b>, <b>CD</b> и <b>AD</b>.</p>
+<p>Отрезок <b>AK</b> идёт от точки A прямо к стороне CD.</p>
+<p>В задании два вопроса:</p>
+<p>1) Сколько места занимает треугольник (площадь) и какая длина всех его сторон вместе (периметр)?<br>2) Делит ли отрезок AK треугольник на две одинаковые половинки?</p>
+<button class="btn" data-go="s1">Дальше →</button>
+</div></div>
+</div></section>
+
+<section id="s1"><div class="card">
+<h2>Важные слова</h2>
+<div class="step"><h3>Площадь <span class="say">(пло́щадь)</span></h3>
+<p>Площадь — это сколько места занимает фигура. Её измеряют в квадратиках: <b>см²</b> <span class="say">(квадратный сантиметр)</span>.</p>
+<p class="unit">1 см² — квадрат со стороной 1 см. Как говорить: 1 квадра́тный сантиме́тр · 2, 3, 4 квадра́тных сантиме́тра · 5 и больше квадра́тных сантиме́тров.</p>
+<p><b>Площадь прямоугольника = длина · ширина</b>. Обозначаем буквой <b>S</b> <span class="say">(эс)</span>.</p>
+<details class="hy"><summary>перевод</summary><p>Մակերեսը ցույց է տալիս, թե որքան տեղ է զբաղեցնում պատկերը։ Ուղղանկյան մակերեսը = երկարություն · լայնություն։</p></details></div>
+<div class="step"><h3>Периметр <span class="say">(пери́метр)</span></h3>
+<p>Периметр — это сумма длин <b>всех сторон</b> фигуры. Как будто муравей прошёл вокруг фигуры. Обозначаем буквой <b>P</b> <span class="say">(пэ)</span>.</p>
+<details class="hy"><summary>перевод</summary><p>Պարագիծը պատկերի բոլոր կողմերի երկարությունների գումարն է։</p></details></div>
+<div class="step"><h3>Ось симметрии <span class="say">(ось симме́трии)</span></h3>
+<p>Это линия, по которой можно <b>сложить</b> фигуру, и две половинки <b>точно совпадут</b>. Например, у бабочки ось симметрии идёт посередине.</p>
+<details class="hy"><summary>перевод</summary><p>Համաչափության առանցքն այն գիծն է, որով ծալելիս պատկերի երկու կեսերը ճիշտ համընկնում են։</p></details></div>
+<div class="step"><h3>Проверь себя</h3>
+<p>Что такое периметр?</p>
+<div class="row"><button class="btn soft" data-w="no">Место внутри фигуры</button><button class="btn soft" data-w="yes">Сумма длин всех сторон</button></div>
+<div class="msg" id="wm"></div></div>
+<button class="btn" data-go="s2">Дальше →</button>
+</div></section>
+
+<section id="s2"><div class="card">
+<h2>Шаг 1. Измеряем линейкой</h2>
+<div class="grid2">
+<div class="fig" id="figB"></div>
+<div>
+<p>Положи линейку на чертёж в учебнике и измерь:</p>
+<p>AK = <b>3 см</b> <span class="say">(три сантиметра)</span><br>
+CK = <b>4 см</b> <span class="say">(четыре сантиметра)</span><br>
+KD = <b>3 см</b> <span class="say">(три сантиметра)</span></p>
+<p>Сторона CD состоит из двух частей: CK и KD.</p>
+<p>CD = 4 см + 3 см = ?</p>
+<div class="row"><input id="m1" inputmode="numeric"> см <button class="btn" data-chk="m1" data-ans="7" data-help="4 + 3 = 7. CD = 7 см (семь сантиметров).">Проверить</button></div><div class="msg" id="m1m"></div>
+<p class="unit">Как говорить: 1 сантиме́тр · 2, 3, 4 сантиме́тра · 5, 7 сантиме́тров.</p>
+<p class="legend">Длины сняты с фотографии чертежа (одна клетка — 5 мм). Проверь их линейкой в учебнике.</p>
+<button class="btn" data-go="s3">Дальше →</button>
+</div></div>
+</div></section>
+
+<section id="s3"><div class="card">
+<h2>Шаг 2. Площадь треугольника ACD</h2>
+<div class="grid2">
+<div class="fig" id="figC"></div>
+<div>
+<p>Формулу площади треугольника мы ещё не знаем. Но есть <b>хитрость</b>: отрезок AK делит треугольник ACD на два треугольника — <b>ACK</b> и <b>AKD</b>.</p>
+<div class="row"><button class="btn soft" id="bTop">Показать ABCK</button><button class="btn soft" id="bBot">Показать AKDM</button></div>
+<div class="step"><h3>Верхняя часть: треугольник ACK</h3>
+<p>Нажми «Показать ABCK». Отрезок AC делит прямоугольник ABCK <b>пополам</b>. Значит, треугольник ACK — это половина прямоугольника.</p>
+<p>S прямоугольника ABCK = 4 · 3 = ?</p>
+<div class="row"><input id="p1" inputmode="numeric"> см² <button class="btn" data-chk="p1" data-ans="12" data-help="4 · 3 = 12 см² (двенадцать квадратных сантиметров).">Проверить</button></div><div class="msg" id="p1m"></div>
+<p>S треугольника ACK = 12 : 2 = ?</p>
+<div class="row"><input id="p2" inputmode="numeric"> см² <button class="btn" data-chk="p2" data-ans="6" data-help="12 : 2 = 6 см² (шесть квадратных сантиметров).">Проверить</button></div><div class="msg" id="p2m"></div></div>
+<div class="step"><h3>Нижняя часть: треугольник AKD</h3>
+<p>Нажми «Показать AKDM». Отрезок AD делит квадрат AKDM пополам.</p>
+<p>S квадрата AKDM = 3 · 3 = ?</p>
+<div class="row"><input id="p3" inputmode="numeric"> см² <button class="btn" data-chk="p3" data-ans="9" data-help="3 · 3 = 9 см² (девять квадратных сантиметров).">Проверить</button></div><div class="msg" id="p3m"></div>
+<p>S треугольника AKD = 9 : 2 = 4 см² и ещё половина 1 см².</p>
+<p class="say">9 на 2 ровно не делится: 8 : 2 = 4, и остаётся 1 см², его половина — это 50 мм² (пятьдесят квадратных миллиметров), потому что 1 см² = 100 мм².</p>
+<p>S треугольника AKD = <b>4 см² 50 мм²</b></p></div>
+<div class="step"><h3>Складываем</h3>
+<p>S треугольника ACD = 6 см² + 4 см² 50 мм² = <b>10 см² 50 мм²</b></p>
+<p class="say">(десять квадратных сантиметров пятьдесят квадратных миллиметров)</p>
+<p class="legend">Другой способ: S ACD — это половина всего прямоугольника BCDM. 7 · 3 = 21 см², половина — 10 см² 50 мм². Ответ тот же!</p></div>
+<details class="hy"><summary>перевод</summary><p>AK հատվածը ACD եռանկյունը բաժանում է երկու եռանկյան։ Յուրաքանչյուրը ուղղանկյան կեսն է։ Գումարում ենք երկու մասերի մակերեսները։</p></details>
+<button class="btn" data-go="s4">Дальше →</button>
+</div></div>
+</div></section>
+
+<section id="s4"><div class="card">
+<h2>Шаг 3. Периметр треугольника ACD</h2>
+<div class="grid2">
+<div class="fig" id="figD"></div>
+<div>
+<p>Периметр — сумма длин всех сторон: <b>P = AC + CD + AD</b></p>
+<p>Измеряем линейкой:<br>
+AC = <b>5 см</b> <span class="say">(пять сантиметров)</span><br>
+CD = <b>7 см</b> <span class="say">(семь сантиметров)</span><br>
+AD = <b>4 см 2 мм</b> <span class="say">(четыре сантиметра два миллиметра)</span></p>
+<p class="say">Сторона AD не ложится ровно на сантиметры, поэтому смотрим маленькие деления на линейке — миллиметры.</p>
+<p>Сначала складываем сантиметры, потом миллиметры:<br>5 см + 7 см + 4 см = ? &nbsp; и ещё 2 мм</p>
+<div class="row"><input id="pp" inputmode="numeric" style="width:80px"> см <input id="ppb" inputmode="numeric" style="width:80px"> мм <button class="btn" id="bpp">Проверить</button></div><div class="msg" id="ppm"></div>
+<p class="unit">Как говорить: 1 миллиме́тр · 2, 3, 4 миллиме́тра · 5 и больше миллиме́тров.</p>
+<button class="btn" data-go="s5">Дальше →</button>
+</div></div>
+</div></section>
+
+<section id="s5"><div class="card">
+<h2>Шаг 4. Будет ли AK осью симметрии?</h2>
+<div class="grid2">
+<div class="fig" id="figE"></div>
+<div>
+<p>Проверим: сложим треугольник по отрезку AK. Если верхняя половинка <b>ляжет точно</b> на нижнюю — AK ось симметрии.</p>
+<div class="row"><button class="btn" id="bFold">Сложить по AK</button></div>
+<p id="foldTxt" class="hidden">Смотри: синий треугольник ACK лёг вниз, но <b>вылез</b> за точку D. Почему? CK = 4 см, а KD = 3 см. Половинки разные — они <b>не совпали</b>.</p>
+<p>Будет ли AK осью симметрии?</p>
+<div class="row"><button class="btn soft" data-sym="no">Нет</button><button class="btn soft" data-sym="yes">Да</button></div>
+<div class="msg" id="symm"></div>
+<p class="legend">Знак ≠ читается «не равно».</p>
+<button class="btn" data-go="s6">К записи в тетради →</button>
+</div></div>
+</div></section>
+
+<section id="s6"><div class="card">
+<h2>Как правильно записать в тетради</h2>
+<p>Пиши аккуратно, каждое действие — с новой строки. Под каждой строкой серым — как это читать вслух.</p>
+<div class="nb">
+<div class="l"><b>№ 322.</b></div>
+<div class="l">1) S(ACK) = 4 · 3 : 2 = 6 (см²)<span class="rd">эс а-цэ-ка равно четыре умножить на три, разделить на два, равно шесть квадратных сантиметров</span></div>
+<div class="l">S(AKD) = 3 · 3 : 2 = 4 см² 50 мм²<span class="rd">эс а-ка-дэ равно четыре квадратных сантиметра пятьдесят квадратных миллиметров</span></div>
+<div class="l">S(ACD) = 6 см² + 4 см² 50 мм² = 10 см² 50 мм²<span class="rd">эс а-цэ-дэ равно десять квадратных сантиметров пятьдесят квадратных миллиметров</span></div>
+<div class="l">P(ACD) = 5 см + 7 см + 4 см 2 мм = 16 см 2 мм<span class="rd">пэ равно шестнадцать сантиметров два миллиметра</span></div>
+<div class="l">2) CK = 4 см, KD = 3 см, CK ≠ KD<span class="rd">цэ-ка не равно ка-дэ</span></div>
+<div class="l">AK не является осью симметрии треугольника ACD.</div>
+<div class="l"><b>Ответ:</b> 1) S = 10 см² 50 мм², P = 16 см 2 мм;</div>
+<div class="l">2) нет, AK не ось симметрии.</div>
+</div>
+<div class="step"><h3>Как читаются буквы</h3>
+<p>A — «а», C — «цэ», D — «дэ», K — «ка», M — «эм», B — «бэ», S — «эс», P — «пэ».</p></div>
+<div class="step"><h3>Запомни главное</h3>
+<p>• Площадь — в <b>квадратных</b> единицах (см²), периметр — в <b>обычных</b> (см, мм).<br>
+• Треугольник, который отрезали диагональю от прямоугольника, — это <b>половина</b> прямоугольника.<br>
+• Ось симметрии — только если половинки <b>совпадают</b> при сгибании.</p>
+<details class="hy"><summary>перевод</summary><p>Մակերեսը չափվում է քառակուսի միավորներով (սմ²), պարագիծը՝ սովորական միավորներով (սմ, մմ)։ Ուղղանկյունը անկյունագծով կիսելիս ստացվում է նրա կեսը։ Համաչափության առանցք է միայն այն դեպքում, երբ ծալելիս կեսերը համընկնում են։</p></details></div>
+</div></section>
+</main>
+
+<template id="fig">
+<svg viewBox="0 0 220 362" role="img" aria-label="Чертёж: прямоугольник BCDM и треугольник ACD">
+<defs><pattern id="gP" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#9cc0ea" stroke-width=".7"/></pattern></defs>
+<rect x="0" y="10" width="220" height="320" fill="#fff7c4"/><rect x="0" y="10" width="220" height="320" fill="url(#gP)"/>
+<rect class="rTop" x="40" y="30" width="120" height="160" fill="#5b8def" opacity="0"/>
+<rect class="rBot" x="40" y="190" width="120" height="120" fill="#9b7be0" opacity="0"/>
+<polygon points="40,190 160,30 160,310" fill="#e2557a" opacity=".22"/>
+<g class="fold"><polygon class="fp" points="40,190 160,30 160,190" fill="#5b8def" opacity="0" stroke="#2f6fd6" stroke-width="2"/></g>
+<g fill="none" stroke="#d63a3a" stroke-width="2.4"><rect x="40" y="30" width="120" height="280"/><path d="M40 190L160 30M40 190H160M40 190L160 310"/></g>
+<g font-family="Nunito,Arial" font-weight="700" font-size="17" fill="#1b2440"><text x="22" y="28">B</text><text x="166" y="28">C</text><text x="18" y="196">A</text><text x="166" y="196">K</text><text x="18" y="328">M</text><text x="166" y="328">D</text></g>
+<g class="lens" font-family="Nunito,Arial" font-size="11" fill="#1b2440" opacity="0"><text x="172" y="115">4 см</text><text x="172" y="255">3 см</text><text x="86" y="185">3 см</text><text x="70" y="100" fill="#b0234a">5 см</text><text x="62" y="262" fill="#b0234a">4 см 2 мм</text></g>
+</svg>
+</template>
+<script>
+{
+const $=id=>document.getElementById(id);
+const tpl=$('fig').innerHTML;
+['figA','figB','figC','figD','figE'].forEach(f=>$(f).innerHTML=tpl);
+['figB','figC','figD','figE'].forEach(f=>$(f).querySelector('.lens').setAttribute('opacity','1'));
+$('figE').querySelector('.fp').setAttribute('opacity','.45');
+const norm=v=>String(v).replace(/\s/g,'');
+const praise=['Верно! Молодец!','Правильно!','Отлично!','Точно!'];
+const good=()=>praise[Math.floor(Math.random()*praise.length)];
+const msg=(id,ok,t)=>{const m=$(id);m.className='msg '+(ok?'ok':'no');m.textContent=t};
+document.querySelectorAll('[data-chk]').forEach(b=>{const id=b.dataset.chk;
+ const go=()=>{const v=norm($(id).value);if(!v){msg(id+'m',false,'Сначала впиши ответ.');return}
+  const ok=v===b.dataset.ans;msg(id+'m',ok,ok?good():'Пока не так. Смотри: '+b.dataset.help);$(id).style.borderColor=ok?'var(--ok)':'var(--bad)'};
+ b.addEventListener('click',go);$(id).addEventListener('keydown',e=>{if(e.key==='Enter')go()})});
+document.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>b.dataset.w==='yes'
+ ?msg('wm',true,'Верно! Периметр — сумма длин всех сторон.'):msg('wm',false,'Нет, место внутри фигуры — это площадь. Периметр — сумма длин всех сторон.')));
+const tog=(cls)=>{const r=$('figC').querySelector(cls);r.setAttribute('opacity',r.getAttribute('opacity')==='0'?'.3':'0')};
+$('bTop').addEventListener('click',()=>tog('.rTop'));$('bBot').addEventListener('click',()=>tog('.rBot'));
+$('bpp').addEventListener('click',()=>{const a=norm($('pp').value),b=norm($('ppb').value);
+ a==='16'&&b==='2'?msg('ppm',true,good()+' P = 16 см 2 мм (шестнадцать сантиметров два миллиметра).')
+ :msg('ppm',false,'Сантиметры: 5 + 7 + 4 = 16 см. Миллиметры: 2 мм. Ответ: 16 см 2 мм.')});
+$('bFold').addEventListener('click',()=>{const f=$('figE').querySelector('.fold');f.classList.toggle('on');$('foldTxt').classList.remove('hidden');
+ $('bFold').textContent=f.classList.contains('on')?'Развернуть обратно':'Сложить по AK'});
+document.querySelectorAll('[data-sym]').forEach(b=>b.addEventListener('click',()=>b.dataset.sym==='no'
+ ?msg('symm',true,'Верно! Нет, потому что CK = 4 см, а KD = 3 см: CK ≠ KD.')
+ :msg('symm',false,'Нажми «Сложить по AK»: половинки совпали? Нет! Значит, AK не ось симметрии.')));
+const show=id=>{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('#menu button').forEach(b=>b.setAttribute('aria-current',b.dataset.s===id));
+ try{history.replaceState(null,'','#'+id)}catch(e){}scrollTo(0,0)};
+document.querySelectorAll('[data-s],[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.s||b.dataset.go)));
+const h=(location.hash||'').slice(1);show(/^s[0-6]$/.test(h)?h:'s0');
+}
+</script>
+</body>
+</html>
